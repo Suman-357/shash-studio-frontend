@@ -407,12 +407,20 @@ export const BookingModal = () => {
                                     </div>
                                   </div>
                                   <div className="text-right shrink-0 whitespace-nowrap">
-                                    <span className="font-bold text-[15px] text-[#1C3325] block whitespace-nowrap">
-                                      ₹{w.price}
-                                    </span>
-                                    {w.originalPrice > w.price && (
-                                      <span className="text-[11px] text-[#5B635E] line-through block whitespace-nowrap">
-                                        ₹{w.originalPrice}
+                                    {w.price > 0 ? (
+                                      <>
+                                        <span className="font-bold text-[15px] text-[#1C3325] block whitespace-nowrap">
+                                          ₹{w.price}
+                                        </span>
+                                        {w.originalPrice > w.price && (
+                                          <span className="text-[11px] text-[#5B635E] line-through block whitespace-nowrap">
+                                            ₹{w.originalPrice}
+                                          </span>
+                                        )}
+                                      </>
+                                    ) : (
+                                      <span className="px-2.5 py-1 rounded-full bg-[#1C3325] text-white text-[10px] font-bold">
+                                        {isKn ? "ಶುಲ್ಕ ವಿಚಾರಿಸಿ" : "Enquire for Fees"}
                                       </span>
                                     )}
                                   </div>
