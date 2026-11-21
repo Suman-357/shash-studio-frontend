@@ -26,32 +26,33 @@ export const HeroSection = () => {
           {/* Left Column: Bilingual Grand Narrative */}
           <div className="lg:col-span-7 space-y-6">
             {/* Sanctuary Eyebrow Chip */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F6F3ED] border border-[#2D4A37]/10 shadow-xs">
-              <Flower2 className="w-4 h-4 text-[#2D4A37]" />
-              <span className="text-[12px] font-bold text-[#1C3325] tracking-wider uppercase">
+            <div className="inline-flex max-w-full items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#F6F3ED] border border-[#2D4A37]/10 shadow-xs">
+              <Flower2 className="w-3 h-3 sm:w-4 sm:h-4 text-[#2D4A37] shrink-0" />
+              <span className="text-[clamp(8.5px,2.45vw,12px)] sm:text-[12px] font-bold text-[#1C3325] tracking-[0.02em] sm:tracking-wider uppercase whitespace-nowrap">
                 {t("heroTag")}
               </span>
             </div>
 
             {/* Dual Script Grand Headline */}
-            <div className="space-y-2">
-              <h1 className="font-sans text-4xl sm:text-5xl lg:text-6xl text-[#1C3325] font-extrabold tracking-tight leading-[1.12]">
-                {lang === "kn" ? (
-                  <>
-                    <span className="text-[#1C3325]">ಉಸಿರಾಡಿ. ಚಲಿಸಿ.</span><br />
-                    <span className="text-[#2D4A37]">ಗುಣಮುಖರಾಗಿ.</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="text-[#1C3325]">Breathe. Move.</span><br />
-                    <span className="text-[#2D4A37]">Heal.</span>
-                  </>
-                )}
-              </h1>
-              <p className="font-sans text-lg sm:text-xl text-[#C26D38] font-bold tracking-normal">
-                {lang === "kn" ? "Breathe. Move. Heal. Live from Mysuru." : "Live from Mysuru Shala, Karnataka."}
-              </p>
-            </div>
+            <h1
+              className={`font-sans text-[#1C3325] font-extrabold tracking-tight leading-[1.12] whitespace-nowrap ${
+                lang === "kn"
+                  ? "text-[clamp(1.2rem,5.5vw,2.65rem)] lg:text-[2.05rem] xl:text-[2.6rem]"
+                  : "text-[clamp(1.65rem,7.8vw,3rem)] sm:text-5xl lg:text-[2.75rem] xl:text-[3.5rem]"
+              }`}
+            >
+              {lang === "kn" ? (
+                <>
+                  <span className="text-[#1C3325]">ಉಸಿರಾಡಿ. ಚಲಿಸಿ. </span>
+                  <span className="text-[#2D4A37]">ಗುಣಮುಖರಾಗಿ.</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[#1C3325]">Breathe. Move. </span>
+                  <span className="text-[#2D4A37]">Heal.</span>
+                </>
+              )}
+            </h1>
 
             {/* Narrative Paragraph */}
             <p className="text-[16px] md:text-[17px] text-[#5B635E] max-w-xl leading-relaxed">

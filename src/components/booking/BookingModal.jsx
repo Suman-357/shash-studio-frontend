@@ -54,10 +54,13 @@ export const BookingModal = () => {
 
   const isKn = lang === "kn";
 
+  const trimmedEmail = formData.email.trim();
+  const isEmailValid = trimmedEmail === "" || /^\S+@\S+\.\S+$/.test(trimmedEmail);
+
   const isFormValid =
     formData.fullName.trim() !== "" &&
     formData.phone.trim().length >= 10 &&
-    formData.email.trim() !== "" &&
+    isEmailValid &&
     Boolean(formData.consentGiven);
 
   // Dynamic localization strings
@@ -82,7 +85,7 @@ export const BookingModal = () => {
     whatsappNote: isKn
       ? "ಖಾಸಗಿ ವಾಟ್ಸಾಪ್ ಗ್ರೂಪ್ ಮತ್ತು ಕ್ಲಾಸ್ ಲಿಂಕ್ ಈ ಸಂಖ್ಯೆಗೆ ನೇರವಾಗಿ ಬರುತ್ತದೆ."
       : "Class Zoom links & WhatsApp cohort invite will be sent directly here.",
-    emailLabel: isKn ? "ಇಮೇಲ್ ವಿಳಾಸ (ರಶೀದಿಗಾಗಿ) *" : "Email Address (For Receipt & Calendar Invite) *",
+    emailLabel: isKn ? "ಇಮೇಲ್ ವಿಳಾಸ (ಐಚ್ಛಿಕ)" : "Email Address (Optional)",
     emailPlaceholder: isKn ? "ಹೆಸರು@domain.com" : "name@domain.com",
     languagePref: isKn ? "ಬೋಧನಾ ಭಾಷೆಯ ಆದ್ಯತೆ" : "Language Preference",
     experienceLabel: isKn ? "ಆರೋಗ್ಯ ಟಿಪ್ಪಣಿಗಳು / ಯೋಗದ ಅನುಭವ" : "Experience & Health Notes",
@@ -620,7 +623,6 @@ export const BookingModal = () => {
                       </label>
                       <input
                         type="email"
-                        required
                         value={formData.email}
                         onChange={(e) => handleFieldChange("email", e.target.value)}
                         placeholder={m.emailPlaceholder}

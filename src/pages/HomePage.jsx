@@ -1,5 +1,6 @@
 import React from "react";
 import { HeroSection } from "../components/sections/HeroSection";
+import { SpecialEventsSection } from "../components/sections/SpecialEventsSection";
 import { WorkshopsSection } from "../components/sections/WorkshopsSection";
 import { ComboPassBanner } from "../components/sections/ComboPassBanner";
 import { ShopTeaserBanner } from "../components/sections/ShopTeaserBanner";
@@ -12,6 +13,7 @@ export const HomePage = () => {
   return (
     <>
       <HeroSection />
+      <SpecialEventsSection />
       <WorkshopsSection />
       <ComboPassBanner />
       <ShopTeaserBanner />

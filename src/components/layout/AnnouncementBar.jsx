@@ -6,6 +6,7 @@ export const AnnouncementBar = () => {
   const { lang } = useLanguage();
 
   const tickerItems = [
+    "21 Days Yoga Challenge new batch starting from 30th November",
     "Welcome to SHASH Studios · Live Online Batches on Zoom",
     "New: Handcrafted Mysuru Organic Cotton & Pro-Grip Yoga Mats · Free Delivery Across India!",
     "Taught in Kannada (ಕನ್ನಡ) & English",
@@ -27,14 +28,32 @@ export const AnnouncementBar = () => {
           {/* First loop sequence */}
           {tickerItems.map((item, idx) => (
             <span key={`first-${idx}`} className="inline-flex items-center gap-3">
-              <span>{item}</span>
+              {idx === 0 ? (
+                <a
+                  href="/#special-events"
+                  className="font-bold text-[#9E4E20] hover:underline cursor-pointer"
+                >
+                  {item}
+                </a>
+              ) : (
+                <span>{item}</span>
+              )}
               <span className="text-[#D48C46] opacity-75">✦</span>
             </span>
           ))}
           {/* Second duplicate sequence for seamless infinite loop */}
           {tickerItems.map((item, idx) => (
             <span key={`second-${idx}`} className="inline-flex items-center gap-3">
-              <span>{item}</span>
+              {idx === 0 ? (
+                <a
+                  href="/#special-events"
+                  className="font-bold text-[#9E4E20] hover:underline cursor-pointer"
+                >
+                  {item}
+                </a>
+              ) : (
+                <span>{item}</span>
+              )}
               <span className="text-[#D48C46] opacity-75">✦</span>
             </span>
           ))}

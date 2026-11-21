@@ -7,7 +7,7 @@ import { Navbar } from "./components/layout/Navbar";
 import { Footer } from "./components/layout/Footer";
 import { HomePage } from "./pages/HomePage";
 import { ShopPage } from "./pages/ShopPage";
-import { AudioPlayerDock } from "./components/ui/AudioPlayerDock";
+// import { AudioPlayerDock } from "./components/ui/AudioPlayerDock";
 import { BookingModal } from "./components/booking/BookingModal";
 import { ProductOrderModal } from "./components/products/ProductOrderModal";
 
@@ -38,8 +38,8 @@ export function App() {
               {/* Sanctuary Footer */}
               <Footer />
 
-              {/* Mindful Soundscape Vignette Player */}
-              <AudioPlayerDock />
+              {/* Mindful Soundscape Vignette Player (Hidden for now) */}
+              {/* <AudioPlayerDock /> */}
 
               {/* Step 1 & 2 Registration & Checkout Modal */}
               <BookingModal />

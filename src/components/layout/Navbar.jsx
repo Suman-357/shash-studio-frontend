@@ -47,42 +47,42 @@ export const Navbar = () => {
         </Link>
 
         {/* Center Floating Pill Navbar (Desktop) */}
-        <nav className="hidden lg:flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-[#2D4A37]/10 shadow-xs">
+        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 px-2.5 xl:px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-[#2D4A37]/10 shadow-xs shrink-0">
           <a
             href="/#workshops"
-            className="px-3.5 py-1.5 rounded-full text-[#1A1F1C] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[13px] font-semibold transition-colors"
+            className="px-2.5 xl:px-3.5 py-1.5 rounded-full text-[#1A1F1C] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[12.5px] xl:text-[13px] font-semibold transition-colors whitespace-nowrap"
           >
             {t("navWorkshops")}
           </a>
           {hasCombo && (
             <a
               href="/#combo-pass"
-              className="px-3.5 py-1.5 rounded-full text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[13px] font-medium transition-colors"
+              className="px-2.5 xl:px-3.5 py-1.5 rounded-full text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[12.5px] xl:text-[13px] font-medium transition-colors whitespace-nowrap"
             >
               {t("navPrograms")}
             </a>
           )}
           <a
             href="/#teacher"
-            className="px-3.5 py-1.5 rounded-full text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[13px] font-medium transition-colors"
+            className="px-2.5 xl:px-3.5 py-1.5 rounded-full text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[12.5px] xl:text-[13px] font-medium transition-colors whitespace-nowrap"
           >
             {t("navTeacher")}
           </a>
           <a
             href="/#social-hub"
-            className="px-3.5 py-1.5 rounded-full text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[13px] font-medium transition-colors"
+            className="px-2.5 xl:px-3.5 py-1.5 rounded-full text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[12.5px] xl:text-[13px] font-medium transition-colors whitespace-nowrap"
           >
             {t("navSocial")}
           </a>
           <a
             href="/#faqs"
-            className="px-3.5 py-1.5 rounded-full text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[13px] font-medium transition-colors"
+            className="px-2.5 xl:px-3.5 py-1.5 rounded-full text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[12.5px] xl:text-[13px] font-medium transition-colors whitespace-nowrap"
           >
             {t("navFaqs")}
           </a>
           <a
             href="/#contact"
-            className="px-3.5 py-1.5 rounded-full text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[13px] font-medium transition-colors"
+            className="px-2.5 xl:px-3.5 py-1.5 rounded-full text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE] text-[12.5px] xl:text-[13px] font-medium transition-colors whitespace-nowrap"
           >
             {t("navContact")}
           </a>

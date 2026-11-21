@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getWorkshops, getSections, getProducts, getBatches } from "../services/api";
+import { getWorkshops, getSections, getProducts, getBatches, getSpecialEvents } from "../services/api";
 import { ASSETS } from "../assets";
 
 /**
@@ -191,6 +191,38 @@ export const useBatchesQuery = (workshopId = "") => {
       const response = await getBatches(workshopId);
       const list = response?.data || response;
       return Array.isArray(list) ? list : [];
+    }
+  });
+};
+
+const SPECIAL_EVENT_IMAGE_MAP = {
+  "challenge-21": ASSETS.challenge21DayPoster,
+  "challenge-batch-2": ASSETS.challenge21DayBatch2,
+  "challenge-welcome": ASSETS.challengeWelcomeCard,
+  "fit-and-flow": ASSETS.fitAndFlowPoster,
+  "online-classes": ASSETS.onlineClassesPoster,
+  "temple-meditation": ASSETS.poseTempleMeditation,
+  "himalaya-peak": ASSETS.poseHimalayaPeakClimb,
+};
+
+/**
+ * Custom hook to fetch active special events / special batches from backend database
+ */
+export const useSpecialEventsQuery = () => {
+  return useQuery({
+    queryKey: ["special-events"],
+    queryFn: async () => {
+      const response = await getSpecialEvents();
+      const list = response?.data || response;
+      if (Array.isArray(list)) {
+        return list.map((ev) => ({
+          ...ev,
+          resolvedImage:
+            SPECIAL_EVENT_IMAGE_MAP[ev.image] ||
+            (ev.image && /^https?:\/\//i.test(ev.image) ? ev.image : ASSETS.challenge21DayPoster),
+        }));
+      }
+      return [];
     }
   });
 };

@@ -60,6 +60,20 @@ export async function getBatches(workshopId = "") {
 }
 
 /**
+ * Fetch active special events / special batches from backend
+ */
+export async function getSpecialEvents() {
+  return axiosInstance.get("/special-events");
+}
+
+/**
+ * Register a participant for a special event / special batch
+ */
+export async function submitSpecialEventRegistration(idOrSlug, registrationData) {
+  return axiosInstance.post(`/special-events/${idOrSlug}/register`, registrationData);
+}
+
+/**
  * Check backend health
  */
 export async function checkBackendHealth() {
