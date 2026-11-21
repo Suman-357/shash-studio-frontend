@@ -12,8 +12,8 @@ import { ContactSection } from "../components/sections/ContactSection";
 export const HomePage = () => {
   return (
     <>
-      <HeroSection />
       <SpecialEventsSection />
+      <HeroSection />
       <WorkshopsSection />
       <ComboPassBanner />
       <ShopTeaserBanner />

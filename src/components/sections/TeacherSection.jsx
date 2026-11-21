@@ -87,6 +87,18 @@ export const TeacherSection = () => {
               </p>
             </div>
 
+            {/* Community Proof Metrics */}
+            <div className="grid grid-cols-2 gap-3 max-w-md">
+              <div className="p-3.5 rounded-2xl bg-white/80 backdrop-blur-md border border-[#2D4A37]/10 shadow-xs">
+                <span className="font-sans text-xl sm:text-2xl font-black text-[#1C3325] block tabular-nums">10,000+</span>
+                <span className="text-[12px] text-[#5B635E]">{t("statSeekers")}</span>
+              </div>
+              <div className="p-3.5 rounded-2xl bg-white/80 backdrop-blur-md border border-[#2D4A37]/10 shadow-xs">
+                <span className="font-sans text-lg sm:text-xl font-bold text-[#1C3325] block">ಕನ್ನಡ + EN</span>
+                <span className="text-[12px] text-[#5B635E]">{t("statBilingual")}</span>
+              </div>
+            </div>
+
             {/* Contact & Social Channels Actions */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a

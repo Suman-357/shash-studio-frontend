@@ -400,7 +400,7 @@ export const ShopPage = ({ onBuyProduct }) => {
             to="/"
             className="inline-flex items-center gap-2 text-[13.5px] font-bold text-[#1C3325] hover:text-[#D48C46] transition-colors underline"
           >
-            <span>← Return to Home Shala Classes &amp; Workshops</span>
+            <span>← Return to Home Shala Classes &amp; Batches</span>
           </Link>
         </div>
       </section>

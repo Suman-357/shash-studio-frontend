@@ -16,7 +16,7 @@ export const HeroSection = () => {
   };
 
   return (
-    <section className="relative w-full overflow-hidden pt-2 sm:pt-4 pb-6 sm:pb-8">
+    <section className="relative w-full overflow-hidden py-6 sm:py-10">
       {/* Ambient Organic Gradient Glows */}
       <div className="absolute top-0 right-0 -mr-28 -mt-20 w-96 h-96 rounded-full bg-[#BEE8DC]/30 blur-3xl pointer-events-none" />
       <div className="absolute top-1/2 left-0 -ml-20 w-80 h-80 rounded-full bg-[#FFDBC9]/20 blur-3xl pointer-events-none" />
@@ -88,22 +88,6 @@ export const HeroSection = () => {
                   </p>
                 </div>
               </button>
-            </div>
-
-            {/* Proof Metrics */}
-            <div className="pt-4 grid grid-cols-3 gap-3 max-w-lg">
-              <div className="p-3.5 rounded-2xl bg-white/70 backdrop-blur-md border border-[#2D4A37]/10 shadow-xs">
-                <span className="font-sans text-xl sm:text-2xl font-black text-[#1C3325] block tabular-nums">10,000+</span>
-                <span className="text-[12px] text-[#5B635E]">{t("statSeekers")}</span>
-              </div>
-              <div className="p-3.5 rounded-2xl bg-white/70 backdrop-blur-md border border-[#2D4A37]/10 shadow-xs">
-                <span className="font-sans text-lg sm:text-xl font-bold text-[#1C3325] block">ಕನ್ನಡ + EN</span>
-                <span className="text-[12px] text-[#5B635E]">{t("statBilingual")}</span>
-              </div>
-              <div className="p-3.5 rounded-2xl bg-white/70 backdrop-blur-md border border-[#2D4A37]/10 shadow-xs">
-                <span className="font-sans text-lg sm:text-xl font-bold text-[#1C3325] block">Mysuru</span>
-                <span className="text-[12px] text-[#5B635E]">{t("statTradition")}</span>
-              </div>
             </div>
           </div>
 

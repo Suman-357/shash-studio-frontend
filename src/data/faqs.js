@@ -10,7 +10,7 @@ export const FAQS = [
     id: "faq2",
     question: "ನನಗೆ ಯೋಗದಲ್ಲಿ ಯಾವುದೇ ಅನುಭವ ಇಲ್ಲ — ಜಾಯಿನ್ ಆಗಬಹುದಾ? (Can beginners join?)",
     questionEn: "I have zero prior yoga experience — can I still participate?",
-    answer: "ಖಂಡಿತ ಸೇರಬಹುದು! All our workshops are designed with scalable steps. Every posture is taught from the absolute basics, with modifications for different body weights, knee vulnerabilities, and flexibility levels.",
+    answer: "ಖಂಡಿತ ಸೇರಬಹುದು! All our batches are designed with scalable steps. Every posture is taught from the absolute basics, with modifications for different body weights, knee vulnerabilities, and flexibility levels.",
     answerKn: "ಖಂಡಿತವಾಗಿಯೂ ಸೇರಬಹುದು! ನಮ್ಮ ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮಗಳು ಆರಂಭಿಕರಿಗಾಗಿಯೇ ವಿನ್ಯಾಸಗೊಂಡಿವೆ. ಪ್ರತಿ ಆಸನವನ್ನು ಸರಳ ಹಂತಗಳಲ್ಲಿ, ನಿಮ್ಮ ದೇಹದ ಅನುಕೂಲಕ್ಕೆ ತಕ್ಕಂತೆ ಮಾರ್ಪಾಡುಗಳೊಂದಿಗೆ ಹೇಳಿಕೊಡಲಾಗುತ್ತದೆ."
   },
   {

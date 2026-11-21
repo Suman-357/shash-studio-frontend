@@ -218,7 +218,7 @@ export const BookingModal = () => {
                   <span className="font-mono font-bold text-[#1C3325]">{bookingSuccess.bookingId}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#5B635E]">{isKn ? "ಕಾರ್ಯಕ್ರಮ:" : "Workshop:"}</span>
+                  <span className="text-[#5B635E]">{isKn ? "ಬ್ಯಾಚ್:" : "Batch:"}</span>
                   <span className="font-semibold text-[#1C3325]">
                     {isKn && selectedWorkshop?.titleKn ? selectedWorkshop.titleKn : bookingSuccess.workshopTitle}
                   </span>

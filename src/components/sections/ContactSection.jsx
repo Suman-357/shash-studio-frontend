@@ -253,7 +253,7 @@ export const ContactSection = () => {
                     <span className="text-[12px] text-[#2D4A37] leading-relaxed">
                       {lang === "kn"
                         ? "ನನ್ನ ವಿಚಾರಣೆಗೆ ಸಂಬಂಧಿಸಿದಂತೆ ಶ್ಯಾಶ್ ಸ್ಟುಡಿಯೋಸ್ WhatsApp/ಇಮೇಲ್ ಮೂಲಕ ನನ್ನನ್ನು ಸಂಪರ್ಕಿಸಲು ನಾನು ಸಮ್ಮತಿಸುತ್ತೇನೆ."
-                        : "I consent to Shash Studios contacting me via WhatsApp/Email regarding my inquiry & workshop details."}
+                        : "I consent to Shash Studios contacting me via WhatsApp/Email regarding my inquiry & batch details."}
                     </span>
                   </label>
                 </div>

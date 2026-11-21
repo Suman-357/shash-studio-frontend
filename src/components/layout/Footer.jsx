@@ -42,10 +42,10 @@ export const Footer = () => {
 
           </div>
 
-          {/* Holistic Workshops Quick Links */}
+          {/* Live Batches Quick Links */}
           <div className="space-y-3">
             <h3 className="text-[15px] font-bold text-[#1C3325] uppercase tracking-wider">
-              {lang === "kn" ? "ಕಾರ್ಯಕ್ರಮಗಳು" : "Holistic Workshops"}
+              {lang === "kn" ? "ಬ್ಯಾಚ್‌ಗಳು" : "Live Batches"}
             </h3>
             <ul className="space-y-2 text-[14px] text-[#424843]">
               {workshops.slice(0, 7).map((w) => (
@@ -61,7 +61,7 @@ export const Footer = () => {
               {workshops.length === 0 && (
                 <li>
                   <a href="/#workshops" className="text-[#5B635E] hover:text-[#1C3325] text-[13px]">
-                    {lang === "kn" ? "ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ವೀಕ್ಷಿಸಿ" : "Explore Offerings"}
+                    {lang === "kn" ? "ಬ್ಯಾಚ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಿ" : "Explore Batches"}
                   </a>
                 </li>
               )}

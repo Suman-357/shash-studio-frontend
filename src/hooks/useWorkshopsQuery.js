@@ -11,6 +11,10 @@ const WORKSHOP_IMAGE_MAP = {
     image: ASSETS.poseAdiyogiSplitPrayer,
     objectPosition: "center 88%"
   },
+  "hatha-yoga-evening": {
+    image: ASSETS.poseAdiyogiGraceStanding,
+    objectPosition: "center 65%"
+  },
   "kids-yoga": {
     image: ASSETS.poseHimalayaPeakClimb,
     objectPosition: "center 60%"
