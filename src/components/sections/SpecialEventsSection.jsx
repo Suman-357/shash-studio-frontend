@@ -174,18 +174,15 @@ export const SpecialEventsSection = () => {
                       )}
                     </div>
 
-                    {/* Bottom Compact Pricing (Live Zoom ₹699 + YouTube Members ₹549) */}
+                    {/* Bottom Compact Pricing + Platform Tiers */}
                     <div className="space-y-2 pt-1">
-                      {/* One-time payment note */}
-                      <p className="text-[11.5px] font-bold text-[#2D4A37] flex items-center gap-1.5">
-                        <Video className="w-3.5 h-3.5 text-[#C26D38] shrink-0" />
-                        <span>
-                          {ev.paymentNote ||
-                            "One-time payment for whole 21 days (Zoom live class + WhatsApp group access)"}
-                        </span>
+                      <p className="text-[11.5px] sm:text-[12px] font-semibold text-[#2D4A37]">
+                        ✦{" "}
+                        {ev.paymentNote ||
+                          "This 21 days batch is one time payment for whole 21 days (Zoom live class + access to WhatsApp group)"}
                       </p>
 
-                      {/* Primary Live Zoom ₹699 Bar */}
+                      {/* Zoom Live Primary Bar */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#1C3325] text-white shadow-md border border-[#D48C46]/30">
                         <div className="flex items-center gap-3 flex-wrap">
                           <div className="flex items-baseline gap-1.5">
@@ -198,14 +195,16 @@ export const SpecialEventsSection = () => {
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-1.5 flex-wrap">
+                          <div className="flex items-center gap-1.5">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 text-[10.5px] font-bold text-[#BEE8DC]">
                               <Video className="w-3 h-3 text-[#D48C46]" />
-                              {ev.accessLabel || "Live Zoom Classes"}
+                              {ev.accessLabel || "Zoom Live"}
                             </span>
-                            <span className="text-[10.5px] text-white/75 font-semibold">
-                              · {isKn ? "21 ದಿನಗಳಿಗೆ ಒಮ್ಮೆ ಮಾತ್ರ" : "One-time for 21 days"}
-                            </span>
+                            {savings > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#D48C46] text-white text-[10px] font-extrabold">
+                                Save ₹{savings}
+                              </span>
+                            )}
                           </div>
                         </div>
 
@@ -230,43 +229,7 @@ export const SpecialEventsSection = () => {
                         </button>
                       </div>
 
-                      {/* YouTube Members Discounted Zoom Live Tier (₹549) */}
-                      {ev.memberPrice > 0 && (
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#D48C46]/35 shadow-2xs">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF0000]/10 text-[#CC0000] shrink-0">
-                              <FaYoutube className="w-4 h-4" />
-                            </span>
-                            <div className="min-w-0">
-                              <span className="text-[12.5px] font-extrabold text-[#1C3325] block leading-tight">
-                                {ev.memberPriceLabel || "YouTube Members"} ·{" "}
-                                <span className="text-[#C26D38] tabular-nums">₹{ev.memberPrice}</span>
-                              </span>
-                              <span className="text-[11px] text-[#5B635E] block truncate">
-                                {isKn
-                                  ? "ಯೂಟ್ಯೂಬ್ ಸದಸ್ಯರಿಗೆ 21 ದಿನಗಳ ಲೈವ್ ಜೂಮ್ + ವಾಟ್ಸಾಪ್ ಗ್ರೂಪ್"
-                                  : "One-time for whole 21 days · Live Zoom + WhatsApp Group"}
-                              </span>
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            disabled={isFull}
-                            onClick={() => openRegisterModal(ev, "youtube_member")}
-                            className="px-4 py-1.5 rounded-full bg-[#FEF3D6] hover:bg-[#D48C46] text-[#9E4E20] hover:text-white border border-[#D48C46]/40 font-extrabold text-[12px] transition-all flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50 shrink-0"
-                          >
-                            <span>
-                              {isKn
-                                ? `₹${ev.memberPrice} ಪಾವತಿಸಿ`
-                                : `Register as Member · ₹${ev.memberPrice}`}
-                            </span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Optional Additional Platform Links if configured */}
+                      {/* Inline Compact Alternate Membership Pills (YouTube / Instagram) */}
                       {Array.isArray(ev.altAccessOptions) && ev.altAccessOptions.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
                           <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#5B635E]">
