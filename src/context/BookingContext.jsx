@@ -191,6 +191,7 @@ export const BookingProvider = ({ children }) => {
         whatsapp: formData.phone,
         email: formData.email,
         workshopId: workshopIdentifier,
+        ...(selectedSlot?.batchId ? { batchId: selectedSlot.batchId } : {}),
         slot: currentSlotString,
         languagePref: formData.languagePref,
         healthNotes: formData.healthNotes,
@@ -219,6 +220,7 @@ export const BookingProvider = ({ children }) => {
             paymentStatus: "completed",
             razorpayPaymentId: verifiedData.razorpay_payment_id || verifiedData.paymentId,
             razorpayOrderId: verifiedData.razorpay_order_id,
+            whatsappGroupLink: verifiedData.whatsappGroupLink || "",
           });
         },
         onFailure: (err) => {

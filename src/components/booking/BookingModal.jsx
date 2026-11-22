@@ -240,7 +240,10 @@ export const BookingModal = () => {
               {/* Quick Actions */}
               <div className="space-y-3 pt-2">
                 <a
-                  href={`https://wa.me/917676405895?text=Namaskara%20Shashirekha%2C%20I%20have%20registered%20for%20${encodeURIComponent(bookingSuccess.workshopTitle)}%20(Booking%20ID%3A%20${bookingSuccess.bookingId}).`}
+                  href={
+                    bookingSuccess.whatsappGroupLink ||
+                    `https://wa.me/917676405895?text=Namaskara%20Shashirekha%2C%20I%20have%20registered%20for%20${encodeURIComponent(bookingSuccess.workshopTitle)}%20(Booking%20ID%3A%20${bookingSuccess.bookingId}).`
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-3.5 rounded-full bg-[#25D366] text-white font-bold flex items-center justify-center gap-2 shadow-md hover:bg-green-600 transition-colors"
@@ -248,6 +251,13 @@ export const BookingModal = () => {
                   <FaWhatsapp className="w-5 h-5 text-white" />
                   <span>{m.joinWhatsapp}</span>
                 </a>
+                {bookingSuccess.whatsappGroupLink && (
+                  <p className="text-[11.5px] text-[#52796F] font-medium">
+                    {isKn
+                      ? "ಗಮನಿಸಿ: ಗುಂಪಿನ ಪ್ರವೇಶಕ್ಕೆ ಅಡ್ಮಿನ್ ಅನುಮೋದನೆ ಇದೆ — ನಿಮ್ಮ ನೋಂದಾಯಿತ ವಾಟ್ಸಾಪ್ ಸಂಖ್ಯೆಯ ಮೂಲಕ ಶೀಘ್ರದಲ್ಲೇ ಅನುಮೋದಿಸಲಾಗುತ್ತದೆ."
+                      : "Note: Admin approval is enabled for this group — your join request will be approved shortly using your registered WhatsApp number."}
+                  </p>
+                )}
                 <button
                   onClick={closeBookingModal}
                   className="w-full py-3 rounded-full bg-[#EDE8DE] text-[#1C3325] font-semibold text-[13px] hover:bg-[#DCDAD4] transition-colors cursor-pointer"

@@ -129,7 +129,8 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
             ...bookingData,
             paymentStatus: "completed",
             razorpayPaymentId: verifiedData.razorpay_payment_id || verifiedData.paymentId,
-            razorpayOrderId: verifiedData.razorpay_order_id
+            razorpayOrderId: verifiedData.razorpay_order_id,
+            whatsappGroupLink: verifiedData.whatsappGroupLink || ""
           });
           if (bodyRef.current) {
             bodyRef.current.scrollTo({ top: 0, behavior: "smooth" });
@@ -249,7 +250,10 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
 
               <div className="space-y-2.5 pt-1">
                 <a
-                  href={`https://wa.me/917676405895?text=${encodeURIComponent(waSuccessText)}`}
+                  href={
+                    success.whatsappGroupLink ||
+                    `https://wa.me/917676405895?text=${encodeURIComponent(waSuccessText)}`
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-3.5 rounded-full bg-[#25D366] text-white font-bold flex items-center justify-center gap-2 shadow-md hover:bg-green-600 transition-colors"
@@ -257,6 +261,13 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
                   <FaWhatsapp className="w-5 h-5" />
                   <span>{isKn ? "ವಾಟ್ಸಾಪ್ ಬ್ಯಾಚ್ ಗ್ರೂಪ್ ಸೇರಿ" : "Join WhatsApp Batch Group"}</span>
                 </a>
+                {success.whatsappGroupLink && (
+                  <p className="text-[11.5px] text-[#52796F] font-medium">
+                    {isKn
+                      ? "ಗಮನಿಸಿ: ಗುಂಪಿನ ಪ್ರವೇಶಕ್ಕೆ ಅಡ್ಮಿನ್ ಅನುಮೋದನೆ ಇದೆ — ನಿಮ್ಮ ನೋಂದಾಯಿತ ವಾಟ್ಸಾಪ್ ಸಂಖ್ಯೆಯ ಮೂಲಕ ಶೀಘ್ರದಲ್ಲೇ ಅನುಮೋದಿಸಲಾಗುತ್ತದೆ."
+                      : "Note: Admin approval is enabled for this group — your join request will be approved shortly using your registered WhatsApp number."}
+                  </p>
+                )}
                 <button
                   onClick={onClose}
                   type="button"
