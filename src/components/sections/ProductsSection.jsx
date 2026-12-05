@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 import { useProductsQuery } from "../../hooks/useWorkshopsQuery";
 import { Check, ArrowRight, Leaf, Star } from "lucide-react";
@@ -9,6 +9,7 @@ export const ProductsSection = ({ onBuyProduct }) => {
   const { lang, t } = useLanguage();
   const isKn = lang === "kn";
   const { data: products = [] } = useProductsQuery();
+  const [selectedColors, setSelectedColors] = useState({});
 
   const mats = products.filter((p) => p.category === "mats" || !p.category).slice(0, 4);
 
@@ -42,18 +43,24 @@ export const ProductsSection = ({ onBuyProduct }) => {
         {/* 2-Column Product Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
           {mats.map((mat) => {
+            const matKey = mat._id || mat.id || mat.slug;
+            const colors = Array.isArray(mat.colors) ? mat.colors : [];
+            const activeColor =
+              selectedColors[matKey] ||
+              (colors.length > 0 ? colors.find((c) => c.inStock !== false) || colors[0] : null);
+            const cardImage = (activeColor && activeColor.image) || mat.image;
             const savings = (mat.originalPrice || mat.price) - mat.price;
             return (
               <CardSpotlight
-                key={mat._id || mat.id || mat.slug}
+                key={matKey}
                 className="flex flex-col justify-between p-6 sm:p-7 bg-[#FDFBF7] border border-[#2D4A37]/15 rounded-3xl shadow-sm hover:shadow-lg transition-all duration-300"
               >
                 <div className="space-y-4">
                   {/* Product Image Frame */}
                   <div className="relative h-60 sm:h-72 w-full rounded-2xl overflow-hidden bg-neutral-100 shadow-inner group">
                     <img
-                      src={mat.image}
-                      alt={mat.title}
+                      src={cardImage}
+                      alt={activeColor?.name ? `${mat.title} - ${activeColor.name}` : mat.title}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"
                     />
@@ -99,6 +106,44 @@ export const ProductsSection = ({ onBuyProduct }) => {
                   <p className="text-[13px] text-[#5B635E] leading-relaxed">
                     {isKn ? (mat.descriptionKn || mat.description) : mat.description}
                   </p>
+
+                  {/* Interactive Color Swatches */}
+                  {colors.length > 0 && (
+                    <div className="p-3 rounded-2xl bg-[#F6F4ED] border border-[#2D4A37]/10 space-y-2">
+                      <div className="flex items-center justify-between text-[11.5px]">
+                        <span className="font-semibold text-[#5B635E]">
+                          {isKn ? "ಬಣ್ಣ ಆಯ್ಕೆಮಾಡಿ:" : "Choose Color:"}{" "}
+                          <strong className="text-[#1C3325]">{activeColor?.name}</strong>
+                        </span>
+                        <span className="text-[10.5px] text-[#5B635E]">
+                          {colors.length} {colors.length === 1 ? "color" : "colors"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {colors.map((col, idx) => {
+                          const isSelected = activeColor?.name === col.name;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setSelectedColors((prev) => ({ ...prev, [matKey]: col }))}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold transition-all cursor-pointer ${
+                                isSelected
+                                  ? "border-[#1C3325] bg-[#1C3325] text-white shadow-xs"
+                                  : "border-[#2D4A37]/20 bg-white text-[#1C3325] hover:border-[#1C3325]"
+                              } ${col.inStock === false ? "opacity-45 line-through" : ""}`}
+                            >
+                              <span
+                                className="w-3 h-3 rounded-full border border-white/60 shrink-0"
+                                style={{ backgroundColor: col.hex || "#1C3325" }}
+                              />
+                              <span>{col.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Specs Quick Pills */}
                   {Array.isArray(mat.specs) && mat.specs.length > 0 && (
@@ -159,7 +204,14 @@ export const ProductsSection = ({ onBuyProduct }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button
                       type="button"
-                      onClick={() => onBuyProduct && onBuyProduct(mat)}
+                      onClick={() =>
+                        onBuyProduct &&
+                        onBuyProduct(
+                          activeColor
+                            ? { ...mat, selectedColor: activeColor, image: cardImage }
+                            : mat
+                        )
+                      }
                       className="py-3.5 px-6 rounded-full bg-[#1C3325] text-white font-bold text-[14px] shadow-md hover:bg-[#2D4A37] transition-all flex items-center justify-center gap-2 cursor-pointer group"
                     >
                       <span>{isKn ? "ಈಗಲೇ ಖರೀದಿಸಿ" : "Buy Mat Now"}</span>

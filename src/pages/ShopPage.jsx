@@ -12,6 +12,7 @@ export const ShopPage = ({ onBuyProduct }) => {
   const [filter, setFilter] = useState("all");
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [selectedDetailMat, setSelectedDetailMat] = useState(null);
+  const [cardSelectedColors, setCardSelectedColors] = useState({});
   const { data: productsList = [] } = useProductsQuery();
   const [openFaq, setOpenFaq] = useState(null);
 
@@ -230,21 +231,31 @@ export const ShopPage = ({ onBuyProduct }) => {
         {filteredProducts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 max-w-[1240px] mx-auto">
             {filteredProducts.map((mat) => {
+              const matKey = mat._id || mat.id || mat.slug;
+              const colors = Array.isArray(mat.colors) ? mat.colors : [];
+              const activeColor =
+                cardSelectedColors[matKey] ||
+                (colors.length > 0 ? colors.find((c) => c.inStock !== false) || colors[0] : null);
+              const cardImage = (activeColor && activeColor.image) || mat.image;
               const original = mat.originalPrice || mat.price;
               const savings = original - mat.price;
               const discountPercent = original > 0 ? Math.round((savings / original) * 100) : 0;
 
               return (
                 <div
-                  key={mat._id || mat.id || mat.slug}
-                  onClick={() => setSelectedDetailMat(mat)}
+                  key={matKey}
+                  onClick={() =>
+                    setSelectedDetailMat(
+                      activeColor ? { ...mat, selectedColor: activeColor } : mat
+                    )
+                  }
                   className="group bg-[#FDFBF7] border border-[#2D4A37]/15 rounded-3xl overflow-hidden shadow-xs hover:shadow-xl hover:border-[#1C3325]/30 transition-all duration-300 flex flex-col cursor-pointer"
                 >
                   {/* Product Thumbnail with Badges */}
                   <div className="relative aspect-4/3 w-full overflow-hidden bg-neutral-100">
                     <img
-                      src={mat.image}
-                      alt={mat.title}
+                      src={cardImage}
+                      alt={activeColor?.name ? `${mat.title} - ${activeColor.name}` : mat.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
                     />
@@ -289,6 +300,42 @@ export const ShopPage = ({ onBuyProduct }) => {
                         {isKn ? (mat.subtitleKn || mat.subtitle) : mat.subtitle}
                       </p>
 
+                      {/* Interactive Color Swatches (Myntra / Flipkart style) */}
+                      {colors.length > 0 && (
+                        <div
+                          className="flex items-center gap-2 pt-1.5 flex-wrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="flex items-center gap-1.5">
+                            {colors.map((col, cIdx) => {
+                              const isSelected = activeColor?.name === col.name;
+                              return (
+                                <button
+                                  key={cIdx}
+                                  type="button"
+                                  title={`${col.name}${col.inStock === false ? " (Out of Stock)" : ""}`}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setCardSelectedColors((prev) => ({ ...prev, [matKey]: col }));
+                                  }}
+                                  className={`w-5 h-5 rounded-full border border-black/20 transition-all cursor-pointer relative ${
+                                    isSelected
+                                      ? "ring-2 ring-[#1C3325] ring-offset-2 scale-110"
+                                      : "hover:scale-110"
+                                  } ${col.inStock === false ? "opacity-45" : ""}`}
+                                  style={{ backgroundColor: col.hex || "#1C3325" }}
+                                />
+                              );
+                            })}
+                          </div>
+                          {activeColor?.name && (
+                            <span className="text-[11px] font-semibold text-[#1C3325]">
+                              {activeColor.name}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
                       {/* Spec Chips (Compact) */}
                       {Array.isArray(mat.specs) && mat.specs.length > 0 && (
                         <div className="flex items-center gap-2 pt-1 flex-wrap text-[11px] text-[#5C665F]">
@@ -325,7 +372,11 @@ export const ShopPage = ({ onBuyProduct }) => {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          onBuyProduct(mat);
+                          onBuyProduct(
+                            activeColor
+                              ? { ...mat, selectedColor: activeColor, image: cardImage }
+                              : mat
+                          );
                         }}
                         className="px-4 py-2 rounded-full bg-[#1C3325] text-white font-bold text-[12.5px] shadow-sm hover:bg-[#2D4A37] transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
                       >

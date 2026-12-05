@@ -12,6 +12,7 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
   const { pay: launchRazorpay } = useRazorpay();
 
   const [quantity, setQuantity] = useState(1);
+  const [selectedColor, setSelectedColor] = useState(null);
   const [formData, setFormData] = useState({
     name: "",
     whatsapp: "",
@@ -24,21 +25,33 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
   const [orderError, setOrderError] = useState(null);
   const [orderSuccess, setOrderSuccess] = useState(null);
 
-  // Lock body scroll when modal is open
+  // Lock body scroll when modal is open & initialize selected color
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
       setOrderSuccess(null);
       setQuantity(1);
+      const colors = Array.isArray(product?.colors) ? product.colors : [];
+      if (product?.selectedColor) {
+        setSelectedColor(product.selectedColor);
+      } else if (colors.length > 0) {
+        setSelectedColor(colors.find((c) => c.inStock !== false) || colors[0]);
+      } else {
+        setSelectedColor(null);
+      }
     } else {
       document.body.style.overflow = "";
     }
     return () => {
       document.body.style.overflow = "";
     };
-  }, [isOpen]);
+  }, [isOpen, product]);
 
   if (!isOpen || !product) return null;
+
+  const colors = Array.isArray(product.colors) ? product.colors : [];
+  const activeColor = selectedColor || (colors.length > 0 ? colors.find((c) => c.inStock !== false) || colors[0] : null);
+  const displayImage = (activeColor && activeColor.image) || product.image;
 
   const unitPrice = product.price;
   const totalPrice = unitPrice * quantity;
@@ -67,6 +80,9 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
       const response = await axiosInstance.post("/products/orders", {
         productId: product.slug || product.id,
         quantity,
+        ...(activeColor?.name
+          ? { selectedColor: { name: activeColor.name, hex: activeColor.hex || "" } }
+          : {}),
         customerName: formData.name,
         phone: formData.whatsapp,
         shippingAddress: {
@@ -89,12 +105,13 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
         orderId: createdOrderId,
         customerName: formData.name,
         customerPhone: formData.whatsapp,
-        description: `${product.title} (Qty: ${quantity})`,
+        description: `${product.title}${activeColor?.name ? ` - ${activeColor.name}` : ""} (Qty: ${quantity})`,
         onSuccess: (verifiedData) => {
           setIsSubmitting(false);
           setOrderSuccess({
             orderId: createdOrderId,
             productTitle: product.title,
+            selectedColor: activeColor,
             quantity,
             totalPrice,
             name: formData.name,
@@ -120,8 +137,8 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
   };
 
   const whatsappMessage = orderSuccess
-    ? `Namaskara Shashirekha, I have ordered the ${orderSuccess.productTitle} (Qty: ${orderSuccess.quantity}) with Order ID: ${orderSuccess.orderId}. Delivery to ${orderSuccess.city}. Total: ₹${orderSuccess.totalPrice}. Please confirm tracking!`
-    : `Namaskara Shashirekha, I would like to buy the ${product.title} (₹${product.price}). Please share payment details and shipping timeline!`;
+    ? `Namaskara Shashirekha, I have ordered the ${orderSuccess.productTitle}${orderSuccess.selectedColor?.name ? ` (${orderSuccess.selectedColor.name} color)` : ""} (Qty: ${orderSuccess.quantity}) with Order ID: ${orderSuccess.orderId}. Delivery to ${orderSuccess.city}. Total: ₹${orderSuccess.totalPrice}. Please confirm tracking!`
+    : `Namaskara Shashirekha, I would like to buy the ${product.title}${activeColor?.name ? ` (${activeColor.name} color)` : ""} (₹${product.price}). Please share payment details and shipping timeline!`;
 
   return (
     <div
@@ -189,6 +206,18 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
                     {orderSuccess.productTitle}
                   </span>
                 </div>
+                {orderSuccess.selectedColor?.name && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-[#5B635E]">Color:</span>
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#1C3325]">
+                      <span
+                        className="w-3 h-3 rounded-full border border-black/20"
+                        style={{ backgroundColor: orderSuccess.selectedColor.hex || "#1C3325" }}
+                      />
+                      <span>{orderSuccess.selectedColor.name}</span>
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-[#5B635E]">Quantity:</span>
                   <span className="font-semibold text-[#1C3325]">{orderSuccess.quantity} unit(s)</span>
@@ -228,51 +257,91 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
             /* CHECKOUT FORM */
             <form onSubmit={handleSubmitOrder} className="space-y-5">
               {/* Product Preview & Quantity Card */}
-              <div className="p-3.5 rounded-2xl bg-white border border-[#2D4A37]/15 flex items-center gap-3.5 shadow-xs">
-                <img
-                  src={product.image}
-                  alt={product.title}
-                  className="w-20 h-20 rounded-xl object-cover shrink-0 border border-neutral-200"
-                />
-                <div className="flex-1 min-w-0">
-                  <span className="inline-block px-2 py-0.5 rounded-full bg-[#EAE7DF] text-[#1C3325] text-[10px] font-bold mb-0.5">
-                    {isKn ? product.badgeKn : product.badge}
-                  </span>
-                  <h4 className="font-sans font-bold text-[14px] text-[#1C3325] truncate">
-                    {isKn ? product.titleKn : product.title}
-                  </h4>
-                  <div className="flex items-baseline gap-2 mt-1">
-                    <span className="font-sans font-extrabold text-[15px] text-[#1C3325] tabular-nums">
-                      ₹{unitPrice}
+              <div className="p-3.5 rounded-2xl bg-white border border-[#2D4A37]/15 space-y-3 shadow-xs">
+                <div className="flex items-center gap-3.5">
+                  <img
+                    src={displayImage}
+                    alt={product.title}
+                    className="w-20 h-20 rounded-xl object-cover shrink-0 border border-neutral-200"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <span className="inline-block px-2 py-0.5 rounded-full bg-[#EAE7DF] text-[#1C3325] text-[10px] font-bold mb-0.5">
+                      {isKn ? product.badgeKn : product.badge}
                     </span>
-                    <span className="text-[11px] text-[#5B635E] line-through tabular-nums">
-                      ₹{product.originalPrice}
+                    <h4 className="font-sans font-bold text-[14px] text-[#1C3325] truncate">
+                      {isKn ? product.titleKn : product.title}
+                    </h4>
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="font-sans font-extrabold text-[15px] text-[#1C3325] tabular-nums">
+                        ₹{unitPrice}
+                      </span>
+                      <span className="text-[11px] text-[#5B635E] line-through tabular-nums">
+                        ₹{product.originalPrice}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Quantity Controls */}
+                  <div className="flex items-center gap-2 bg-[#F6F4ED] p-1.5 rounded-xl border border-[#2D4A37]/10 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleQuantityChange(-1)}
+                      disabled={quantity <= 1}
+                      className="w-6 h-6 rounded-lg bg-white border border-neutral-200 flex items-center justify-center text-sm font-bold text-[#1C3325] disabled:opacity-40 cursor-pointer"
+                    >
+                      –
+                    </button>
+                    <span className="font-bold text-[13px] text-[#1C3325] w-4 text-center">
+                      {quantity}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => handleQuantityChange(1)}
+                      disabled={quantity >= 10}
+                      className="w-6 h-6 rounded-lg bg-white border border-neutral-200 flex items-center justify-center text-sm font-bold text-[#1C3325] disabled:opacity-40 cursor-pointer"
+                    >
+                      +
+                    </button>
                   </div>
                 </div>
 
-                {/* Quantity Controls */}
-                <div className="flex items-center gap-2 bg-[#F6F4ED] p-1.5 rounded-xl border border-[#2D4A37]/10 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleQuantityChange(-1)}
-                    disabled={quantity <= 1}
-                    className="w-6 h-6 rounded-lg bg-white border border-neutral-200 flex items-center justify-center text-sm font-bold text-[#1C3325] disabled:opacity-40 cursor-pointer"
-                  >
-                    –
-                  </button>
-                  <span className="font-bold text-[13px] text-[#1C3325] w-4 text-center">
-                    {quantity}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleQuantityChange(1)}
-                    disabled={quantity >= 10}
-                    className="w-6 h-6 rounded-lg bg-white border border-neutral-200 flex items-center justify-center text-sm font-bold text-[#1C3325] disabled:opacity-40 cursor-pointer"
-                  >
-                    +
-                  </button>
-                </div>
+                {/* Color Selector inside Checkout */}
+                {colors.length > 0 && (
+                  <div className="pt-2.5 border-t border-neutral-100 space-y-2">
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="text-[#5B635E] font-medium">
+                        {isKn ? "ಆಯ್ಕೆಮಾಡಿದ ಬಣ್ಣ:" : "Selected Color:"}{" "}
+                        <strong className="text-[#1C3325]">{activeColor?.name}</strong>
+                      </span>
+                      <span className="text-[10.5px] text-[#5B635E]">Tap to change</span>
+                    </div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {colors.map((col, idx) => {
+                        const isSelected = activeColor?.name === col.name;
+                        const outOfStock = col.inStock === false;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            disabled={outOfStock}
+                            onClick={() => setSelectedColor(col)}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11.5px] font-semibold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                              isSelected
+                                ? "border-[#1C3325] bg-[#1C3325] text-white shadow-xs"
+                                : "border-[#2D4A37]/20 bg-[#F6F4ED] text-[#1C3325] hover:border-[#1C3325]"
+                            }`}
+                          >
+                            <span
+                              className="w-3 h-3 rounded-full border border-white/60 shrink-0"
+                              style={{ backgroundColor: col.hex || "#1C3325" }}
+                            />
+                            <span>{col.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Delivery Address Fields */}

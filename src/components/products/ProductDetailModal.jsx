@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 import { Check, ArrowRight, X, Truck, Leaf, Gift, Star } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
@@ -6,6 +6,20 @@ import { FaWhatsapp } from "react-icons/fa6";
 export const ProductDetailModal = ({ product, isOpen, onClose, onBuyNow }) => {
   const { lang } = useLanguage();
   const isKn = lang === "kn";
+  const [selectedColor, setSelectedColor] = useState(null);
+
+  useEffect(() => {
+    if (isOpen && product) {
+      const colors = Array.isArray(product.colors) ? product.colors : [];
+      if (product.selectedColor) {
+        setSelectedColor(product.selectedColor);
+      } else if (colors.length > 0) {
+        setSelectedColor(colors.find((c) => c.inStock !== false) || colors[0]);
+      } else {
+        setSelectedColor(null);
+      }
+    }
+  }, [isOpen, product]);
 
   useEffect(() => {
     if (isOpen) {
@@ -20,10 +34,17 @@ export const ProductDetailModal = ({ product, isOpen, onClose, onBuyNow }) => {
 
   if (!isOpen || !product) return null;
 
-  const savings = product.originalPrice - product.price;
-  const discountPercent = Math.round((savings / product.originalPrice) * 100);
+  const colors = Array.isArray(product.colors) ? product.colors : [];
+  const activeColor = selectedColor || (colors.length > 0 ? colors[0] : null);
+  const displayImage = (activeColor && activeColor.image) || product.image;
+  const isColorOutOfStock = activeColor ? activeColor.inStock === false : false;
+  const isAvailable = product.inStock !== false && !isColorOutOfStock;
 
-  const whatsappMessage = `Namaskara Shashirekha, I am inquiring about the ${product.title} (₹${product.price}). Please share availability and delivery timeline!`;
+  const savings = product.originalPrice - product.price;
+  const discountPercent = product.originalPrice > 0 ? Math.round((savings / product.originalPrice) * 100) : 0;
+
+  const colorSuffix = activeColor?.name ? ` (${activeColor.name} color)` : "";
+  const whatsappMessage = `Namaskara Shashirekha, I am inquiring about the ${product.title}${colorSuffix} (₹${product.price}). Please share availability and delivery timeline!`;
 
   return (
     <div
@@ -56,10 +77,19 @@ export const ProductDetailModal = ({ product, isOpen, onClose, onBuyNow }) => {
           <div className="w-full md:w-[46%] lg:w-[48%] p-5 sm:p-7 shrink-0 flex flex-col justify-start space-y-4 bg-[#F8F6F0]/60 border-b md:border-b-0 md:border-r border-[#2D4A37]/10 overflow-y-auto md:overflow-y-visible">
             <div className="relative aspect-4/3 sm:aspect-square w-full rounded-2xl overflow-hidden bg-neutral-100 border border-[#2D4A37]/10 shadow-sm">
               <img
-                src={product.image}
-                alt={product.title}
-                className="w-full h-full object-cover"
+                src={displayImage}
+                alt={activeColor?.name ? `${product.title} - ${activeColor.name}` : product.title}
+                className="w-full h-full object-cover transition-all duration-300"
               />
+              {activeColor?.name && (
+                <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[#1C3325] text-[11px] font-bold shadow-xs flex items-center gap-1.5 border border-[#2D4A37]/15">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full border border-black/20"
+                    style={{ backgroundColor: activeColor.hex || "#1C3325" }}
+                  />
+                  <span>{activeColor.name}</span>
+                </span>
+              )}
               <span className={`absolute top-3 left-3 px-3 py-1 rounded-full text-white text-[11px] font-bold shadow-sm ${product.badgeColor}`}>
                 ✦ {isKn ? product.badgeKn : product.badge}
               </span>
@@ -118,10 +148,91 @@ export const ProductDetailModal = ({ product, isOpen, onClose, onBuyNow }) => {
                   </span>
                 </div>
               </div>
-              <span className="text-[11.5px] font-bold text-[#0E6848] bg-[#E3F5EE] px-2.5 py-1 rounded-full">
-                In Stock
+              <span
+                className={`text-[11.5px] font-bold px-2.5 py-1 rounded-full ${
+                  isAvailable
+                    ? "text-[#0E6848] bg-[#E3F5EE]"
+                    : "text-[#B42318] bg-[#FEE8E7]"
+                }`}
+              >
+                {isAvailable ? "In Stock" : "Out of Stock"}
               </span>
             </div>
+
+            {/* Flipkart / Myntra / Amazon Style Color Variant Selector */}
+            {colors.length > 0 && (
+              <div className="p-4 rounded-2xl bg-white border border-[#2D4A37]/10 shadow-xs space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-[13px]">
+                    <span className="text-[#5B635E] font-medium">
+                      {isKn ? "ಬಣ್ಣ (Color):" : "Color:"}
+                    </span>
+                    <span className="font-bold text-[#1C3325]">
+                      {activeColor?.name}
+                    </span>
+                  </div>
+                  <span className="text-[11px] font-semibold text-[#5B635E]">
+                    {colors.filter((c) => c.inStock !== false).length} of {colors.length} available
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  {colors.map((col, idx) => {
+                    const isSelected = activeColor?.name === col.name;
+                    const outOfStock = col.inStock === false;
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setSelectedColor(col)}
+                        title={outOfStock ? `${col.name} (Out of Stock)` : col.name}
+                        className={`relative group flex items-center gap-2 rounded-xl border-2 p-1.5 pr-3 transition-all cursor-pointer ${
+                          isSelected
+                            ? "border-[#1C3325] bg-[#F6F4ED] shadow-xs"
+                            : "border-[#2D4A37]/15 bg-white hover:border-[#2D4A37]/40"
+                        } ${outOfStock ? "opacity-55" : ""}`}
+                      >
+                        {col.image ? (
+                          <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-black/10 shrink-0">
+                            <img
+                              src={col.image}
+                              alt={col.name}
+                              className="w-full h-full object-cover"
+                            />
+                            <span
+                              className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full border border-white shadow-xs"
+                              style={{ backgroundColor: col.hex || "#1C3325" }}
+                            />
+                          </div>
+                        ) : (
+                          <span
+                            className="relative w-7 h-7 rounded-full border border-black/20 flex items-center justify-center shrink-0 shadow-inner"
+                            style={{ backgroundColor: col.hex || "#1C3325" }}
+                          >
+                            {isSelected && !outOfStock && (
+                              <Check className="w-3.5 h-3.5 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" />
+                            )}
+                            {outOfStock && (
+                              <span className="w-7 h-[2px] bg-red-600 rotate-45 block" />
+                            )}
+                          </span>
+                        )}
+                        <div className="text-left">
+                          <span className={`text-[12px] font-bold block leading-tight ${isSelected ? "text-[#1C3325]" : "text-[#3D4740]"}`}>
+                            {col.name}
+                          </span>
+                          {outOfStock && (
+                            <span className="text-[9.5px] font-bold text-[#B42318] uppercase">
+                              Sold Out
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Narrative Description */}
             <div className="space-y-1">
@@ -173,14 +284,25 @@ export const ProductDetailModal = ({ product, isOpen, onClose, onBuyNow }) => {
             <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
               <button
                 type="button"
+                disabled={!isAvailable}
                 onClick={() => {
                   onClose();
-                  onBuyNow(product);
+                  onBuyNow(
+                    activeColor
+                      ? { ...product, selectedColor: activeColor, image: displayImage }
+                      : product
+                  );
                 }}
-                className="flex-1 py-3.5 px-6 rounded-full bg-[#1C3325] text-white font-bold text-[14px] shadow-md hover:bg-[#2D4A37] transition-all flex items-center justify-center gap-2 cursor-pointer group"
+                className="flex-1 py-3.5 px-6 rounded-full bg-[#1C3325] text-white font-bold text-[14px] shadow-md hover:bg-[#2D4A37] transition-all flex items-center justify-center gap-2 cursor-pointer group disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <span>{isKn ? "ಈಗಲೇ ಖರೀದಿಸಿ (Buy Now)" : "Proceed to Buy (₹" + product.price + ")"}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <span>
+                  {!isAvailable
+                    ? "Currently Out of Stock"
+                    : isKn
+                      ? "ಈಗಲೇ ಖರೀದಿಸಿ (Buy Now)"
+                      : `Proceed to Buy (₹${product.price})`}
+                </span>
+                {isAvailable && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
               </button>
 
               <a

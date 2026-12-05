@@ -178,6 +178,12 @@ export const useProductsQuery = (category = "all") => {
             PRODUCT_IMAGE_MAP[item.image] ||
             PRODUCT_IMAGE_MAP[item.slug] ||
             item.image,
+          colors: Array.isArray(item.colors)
+            ? item.colors.map((c) => ({
+                ...c,
+                image: c.image ? (PRODUCT_IMAGE_MAP[c.image] || c.image) : ""
+              }))
+            : []
         }));
       }
       return [];
