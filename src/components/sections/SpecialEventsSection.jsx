@@ -14,7 +14,8 @@ import {
   Images,
   X,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Trophy
 } from "lucide-react";
 import { FaYoutube, FaInstagram } from "react-icons/fa6";
 
@@ -276,15 +277,26 @@ export const SpecialEventsSection = () => {
                         </div>
                       )}
 
-                      {/* Compact 2x2 Highlights Grid */}
+                      {/* Compact 2x2 Highlights Grid (Prizes highlighted in gold) */}
                       {ev.highlights && ev.highlights.length > 0 && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[12px] text-[#1C3325] font-semibold">
-                          {ev.highlights.slice(0, 4).map((item, idx) => (
-                            <span key={idx} className="inline-flex items-center gap-1.5">
-                              <Check className="w-3.5 h-3.5 text-[#2D4A37] shrink-0" />
-                              <span>{item}</span>
-                            </span>
-                          ))}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[12px] text-[#1C3325] font-semibold">
+                          {ev.highlights.slice(0, 4).map((item, idx) => {
+                            const isPrize = /prize|reward|ಬಹುಮಾನ/i.test(item);
+                            return isPrize ? (
+                              <span
+                                key={idx}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-[#FEF3D6] via-[#FDE6B0] to-[#FEF3D6] border border-[#D48C46]/60 text-[#8A4B08] font-extrabold shadow-2xs w-fit"
+                              >
+                                <Trophy className="w-3.5 h-3.5 text-[#C26D38] shrink-0" />
+                                <span>{item}</span>
+                              </span>
+                            ) : (
+                              <span key={idx} className="inline-flex items-center gap-1.5">
+                                <Check className="w-3.5 h-3.5 text-[#2D4A37] shrink-0" />
+                                <span>{item}</span>
+                              </span>
+                            );
+                          })}
                         </div>
                       )}
                     </div>
@@ -548,6 +560,34 @@ export const SpecialEventsSection = () => {
                         </span>
                       ))}
                     </div>
+
+                    {/* Highlights + Standout Gold Trophy Banner for Monthly Prizes */}
+                    {Array.isArray(ev.highlights) && ev.highlights.length > 0 && (
+                      <div className="space-y-1.5 pt-1">
+                        {ev.highlights
+                          .filter((item) => /prize|reward|ಬಹುಮಾನ/i.test(item))
+                          .map((prizeItem, idx) => (
+                            <div
+                              key={`prize-${idx}`}
+                              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#FEF3D6] via-[#FDE6B0] to-[#FEF3D6] border border-[#D48C46]/60 text-[#8A4B08] text-[12px] font-extrabold shadow-xs"
+                            >
+                              <Trophy className="w-4 h-4 text-[#C26D38] shrink-0" />
+                              <span>{prizeItem}</span>
+                            </div>
+                          ))}
+                        <div className="grid grid-cols-1 gap-1 text-[11.5px] text-[#1C3325] font-semibold">
+                          {ev.highlights
+                            .filter((item) => !/prize|reward|ಬಹುಮಾನ/i.test(item))
+                            .slice(0, 3)
+                            .map((item, idx) => (
+                              <span key={idx} className="inline-flex items-center gap-1.5">
+                                <Check className="w-3.5 h-3.5 text-[#2D4A37] shrink-0" />
+                                <span>{item}</span>
+                              </span>
+                            ))}
+                        </div>
+                      </div>
+                    )}
 
                     {Array.isArray(ev.altAccessOptions) && ev.altAccessOptions.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
