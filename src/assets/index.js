@@ -31,6 +31,13 @@ import mysuruCottonMat from "./mysuru_organic_cotton_mat.jpg";
 import progripRubberMat from "./progrip_rubber_yoga_mat.jpg";
 import corkPropsKit from "./cork_yoga_blocks_strap_set.jpg";
 
+// 3 Months Weight Loss Transformation (Before & After)
+import weightLossBefore1 from "./weight-loss/weight_loss_before_1.jpg";
+import weightLossBefore2 from "./weight-loss/weight_loss_before_2.jpg";
+import weightLossAfter1 from "./weight-loss/weight_loss_after_1.jpg";
+import weightLossAfter2 from "./weight-loss/weight_loss_after_2.jpg";
+import weightLossAfter3 from "./weight-loss/weight_loss_after_3.jpg";
+
 export const ASSETS = {
   // Brand Logos
   logoGold3D,
@@ -68,6 +75,13 @@ export const ASSETS = {
   poseHimalayaPeakClimb,
   poseBeachSplit,
   poseHeadstandSirsasana,
+
+  // Weight Loss Transformation
+  weightLossBefore1,
+  weightLossBefore2,
+  weightLossAfter1,
+  weightLossAfter2,
+  weightLossAfter3,
 };
 
 export const TRANSFORMATION_SLIDES = [

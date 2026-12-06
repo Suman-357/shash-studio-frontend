@@ -206,6 +206,12 @@ export const useBatchesQuery = (workshopId = "") => {
 };
 
 const SPECIAL_EVENT_IMAGE_MAP = {
+  "weight-loss-3m": ASSETS.weightLossAfter1,
+  "weight-loss-before-1": ASSETS.weightLossBefore1,
+  "weight-loss-before-2": ASSETS.weightLossBefore2,
+  "weight-loss-after-1": ASSETS.weightLossAfter1,
+  "weight-loss-after-2": ASSETS.weightLossAfter2,
+  "weight-loss-after-3": ASSETS.weightLossAfter3,
   "challenge-21": ASSETS.challenge21DayPoster,
   "challenge-batch-2": ASSETS.challenge21DayBatch2,
   "challenge-welcome": ASSETS.challengeWelcomeCard,
@@ -214,6 +220,14 @@ const SPECIAL_EVENT_IMAGE_MAP = {
   "temple-meditation": ASSETS.poseTempleMeditation,
   "himalaya-peak": ASSETS.poseHimalayaPeakClimb,
 };
+
+const WEIGHT_LOSS_DEFAULT_GALLERY = [
+  { image: "weight-loss-after-1", src: ASSETS.weightLossAfter1, label: "After Transformation", tag: "after" },
+  { image: "weight-loss-before-1", src: ASSETS.weightLossBefore1, label: "Before (63 kg)", tag: "before" },
+  { image: "weight-loss-before-2", src: ASSETS.weightLossBefore2, label: "Before Journey", tag: "before" },
+  { image: "weight-loss-after-2", src: ASSETS.weightLossAfter2, label: "After · Fit & Strong", tag: "after" },
+  { image: "weight-loss-after-3", src: ASSETS.weightLossAfter3, label: "After · Confident & Active", tag: "after" },
+];
 
 /**
  * Custom hook to fetch active special events / special batches from backend database
@@ -225,12 +239,35 @@ export const useSpecialEventsQuery = () => {
       const response = await getSpecialEvents();
       const list = response?.data || response;
       if (Array.isArray(list)) {
-        return list.map((ev) => ({
-          ...ev,
-          resolvedImage:
-            SPECIAL_EVENT_IMAGE_MAP[ev.image] ||
-            (ev.image && /^https?:\/\//i.test(ev.image) ? ev.image : ASSETS.challenge21DayPoster),
-        }));
+        return list.map((ev) => {
+          const fromApi = Array.isArray(ev.gallery)
+            ? ev.gallery
+                .map((g) => ({
+                  ...g,
+                  src:
+                    SPECIAL_EVENT_IMAGE_MAP[g.image] ||
+                    (g.image && /^https?:\/\//i.test(g.image) ? g.image : null)
+                }))
+                .filter((g) => Boolean(g.src))
+            : [];
+
+          const isWeightLossEvent =
+            ev.image === "weight-loss-3m" ||
+            String(ev.slug || "").toLowerCase().includes("weight-loss");
+
+          return {
+            ...ev,
+            resolvedImage:
+              SPECIAL_EVENT_IMAGE_MAP[ev.image] ||
+              (ev.image && /^https?:\/\//i.test(ev.image) ? ev.image : ASSETS.challenge21DayPoster),
+            resolvedGallery:
+              fromApi.length > 0
+                ? fromApi
+                : isWeightLossEvent
+                  ? WEIGHT_LOSS_DEFAULT_GALLERY
+                  : [],
+          };
+        });
       }
       return [];
     }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 import { useSpecialEventsQuery } from "../../hooks/useWorkshopsQuery";
 import { SpecialEventModal } from "../booking/SpecialEventModal";
@@ -10,7 +10,11 @@ import {
   ArrowRight,
   Users,
   Video,
-  ExternalLink
+  ExternalLink,
+  Images,
+  X,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { FaYoutube, FaInstagram } from "react-icons/fa6";
 
@@ -20,6 +24,33 @@ export const SpecialEventsSection = () => {
   const { data: specialEvents = [] } = useSpecialEventsQuery();
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [selectedTier, setSelectedTier] = useState("standard");
+  const [activeGalleryIndices, setActiveGalleryIndices] = useState({});
+  const [pausedEventKey, setPausedEventKey] = useState(null);
+  const [lightboxState, setLightboxState] = useState(null); // { title, items, index }
+
+  // Auto-advance Before & After transformation photos smoothly (like the Hero section)
+  useEffect(() => {
+    if (!specialEvents || specialEvents.length === 0 || lightboxState) return;
+    const eventsWithGallery = specialEvents.filter(
+      (ev) => Array.isArray(ev.resolvedGallery) && ev.resolvedGallery.length > 1
+    );
+    if (eventsWithGallery.length === 0) return;
+
+    const timer = setInterval(() => {
+      setActiveGalleryIndices((prev) => {
+        const next = { ...prev };
+        for (const ev of eventsWithGallery) {
+          const key = ev._id || ev.slug;
+          if (key === pausedEventKey) continue;
+          const current = prev[key] ?? 0;
+          next[key] = (current + 1) % ev.resolvedGallery.length;
+        }
+        return next;
+      });
+    }, 3200);
+
+    return () => clearInterval(timer);
+  }, [specialEvents, pausedEventKey, lightboxState]);
 
   const openRegisterModal = (ev, tier = "standard") => {
     setSelectedTier(tier);
@@ -41,6 +72,7 @@ export const SpecialEventsSection = () => {
       {isSingleFeatured ? (
         (() => {
           const ev = specialEvents[0];
+          const evKey = ev._id || ev.slug;
           const spotsLeft =
             ev.spotsAvailable ?? Math.max(0, (ev.capacity || 50) - (ev.enrolledCount || 0));
           const isFull = ev.isFull || spotsLeft <= 0 || ev.status === "full";
@@ -52,6 +84,12 @@ export const SpecialEventsSection = () => {
               : ev.timingSlot
                 ? [ev.timingSlot]
                 : [];
+          const gallery = Array.isArray(ev.resolvedGallery) ? ev.resolvedGallery : [];
+          const activeIdx = activeGalleryIndices[evKey] ?? 0;
+          const heroImage =
+            gallery.length > 0 ? gallery[activeIdx]?.src || ev.resolvedImage : ev.resolvedImage;
+          const heroTag = gallery.length > 0 ? gallery[activeIdx]?.tag : "";
+          const heroLabel = gallery.length > 0 ? gallery[activeIdx]?.label : "";
 
           return (
             <div className="relative p-[2px] overflow-hidden rounded-2xl sm:rounded-3xl shadow-lg group">
@@ -67,14 +105,42 @@ export const SpecialEventsSection = () => {
               {/* Compact Inner Card */}
               <div className="relative rounded-[calc(1rem-2px)] sm:rounded-[calc(1.5rem-2px)] bg-gradient-to-br from-[#FAF8F2] via-[#FDFBF7] to-[#F5ECE0] p-3.5 sm:p-5 lg:p-6 border border-[#2D4A37]/10 overflow-hidden">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center">
-                  {/* Left Compact Poster */}
-                  <div className="lg:col-span-3 relative">
-                    <div className="relative rounded-xl sm:rounded-2xl overflow-hidden bg-[#1C3325] h-56 sm:h-64 lg:h-[330px] shadow-md border border-[#D48C46]/30">
-                      <img
-                        src={ev.resolvedImage}
-                        alt={ev.title}
-                        className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
-                      />
+                  {/* Left Compact Poster + Optional Auto-Sliding Before/After Gallery */}
+                  <div
+                    className="lg:col-span-3 relative space-y-2"
+                    onMouseEnter={() => setPausedEventKey(evKey)}
+                    onMouseLeave={() => setPausedEventKey(null)}
+                  >
+                    <div
+                      className={`relative rounded-xl sm:rounded-2xl overflow-hidden bg-[#1C3325] h-56 sm:h-64 lg:h-[300px] shadow-md border border-[#D48C46]/30 ${
+                        gallery.length > 0 ? "cursor-pointer" : ""
+                      }`}
+                      onClick={() => {
+                        if (gallery.length > 0) {
+                          setLightboxState({ title: ev.title, items: gallery, index: activeIdx });
+                        }
+                      }}
+                    >
+                      {gallery.length > 0 ? (
+                        gallery.map((item, idx) => (
+                          <img
+                            key={idx}
+                            src={item.src}
+                            alt={item.label || ev.title}
+                            className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-out ${
+                              idx === activeIdx
+                                ? "opacity-100 scale-100"
+                                : "opacity-0 scale-105 pointer-events-none"
+                            }`}
+                          />
+                        ))
+                      ) : (
+                        <img
+                          src={heroImage}
+                          alt={heroLabel || ev.title}
+                          className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
+                        />
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0F2419]/85 via-[#0F2419]/15 to-transparent" />
 
                       {/* Top Date & Seats Pills */}
@@ -95,14 +161,63 @@ export const SpecialEventsSection = () => {
 
                       {/* Bottom Compact Caption */}
                       <div className="absolute bottom-2.5 inset-x-3 text-white flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-bold text-[#BEE8DC] truncate">
-                          {ev.duration}
-                        </span>
+                        {heroTag ? (
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider ${
+                              heroTag === "before" ? "bg-amber-500 text-white" : "bg-emerald-600 text-white"
+                            }`}
+                          >
+                            {heroLabel || heroTag}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-bold text-[#BEE8DC] truncate">
+                            {ev.duration}
+                          </span>
+                        )}
                         <span className="text-[11px] font-extrabold text-white shrink-0">
                           {isKn ? `ಗುರು: ${ev.instructorName}` : `By ${ev.instructorName}`}
                         </span>
                       </div>
                     </div>
+
+                    {/* Interactive Before & After Thumbnail Strip */}
+                    {gallery.length > 0 && (
+                      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                        {gallery.map((item, idx) => {
+                          const isSelected = idx === activeIdx;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() =>
+                                setActiveGalleryIndices((prev) => ({ ...prev, [evKey]: idx }))
+                              }
+                              className={`relative w-12 h-12 rounded-lg overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                                isSelected
+                                  ? "border-[#1C3325] scale-105 shadow-xs"
+                                  : "border-transparent opacity-75 hover:opacity-100"
+                              }`}
+                              title={item.label || item.tag}
+                            >
+                              <img
+                                src={item.src}
+                                alt={item.label || `Photo ${idx + 1}`}
+                                className="w-full h-full object-cover object-top"
+                              />
+                              {item.tag && (
+                                <span
+                                  className={`absolute bottom-0 inset-x-0 text-[8px] font-extrabold uppercase text-center text-white ${
+                                    item.tag === "before" ? "bg-amber-600/90" : "bg-emerald-700/90"
+                                  }`}
+                                >
+                                  {item.tag}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
 
                   {/* Right Compact Info & Checkout */}
@@ -281,21 +396,54 @@ export const SpecialEventsSection = () => {
         /* Compact Multi-Event Grid */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {specialEvents.map((ev) => {
+            const evKey = ev._id || ev.slug;
             const spotsLeft =
               ev.spotsAvailable ?? Math.max(0, (ev.capacity || 50) - (ev.enrolledCount || 0));
             const isFull = ev.isFull || spotsLeft <= 0 || ev.status === "full";
+            const gallery = Array.isArray(ev.resolvedGallery) ? ev.resolvedGallery : [];
+            const activeIdx = activeGalleryIndices[evKey] ?? 0;
+            const heroImage =
+              gallery.length > 0 ? gallery[activeIdx]?.src || ev.resolvedImage : ev.resolvedImage;
+            const heroTag = gallery.length > 0 ? gallery[activeIdx]?.tag : "";
+            const heroLabel = gallery.length > 0 ? gallery[activeIdx]?.label : "";
+
             return (
               <div
-                key={ev._id || ev.slug}
+                key={evKey}
                 className="flex flex-col justify-between rounded-2xl bg-[#FDFBF7] border border-[#D48C46]/30 shadow-md hover:shadow-lg transition-all overflow-hidden"
               >
-                <div>
-                  <div className="relative h-40 w-full bg-[#1C3325] overflow-hidden">
-                    <img
-                      src={ev.resolvedImage}
-                      alt={ev.title}
-                      className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
-                    />
+                <div
+                  onMouseEnter={() => setPausedEventKey(evKey)}
+                  onMouseLeave={() => setPausedEventKey(null)}
+                >
+                  <div
+                    className="relative h-56 sm:h-64 w-full bg-[#1C3325] overflow-hidden cursor-pointer group"
+                    onClick={() => {
+                      if (gallery.length > 0) {
+                        setLightboxState({ title: ev.title, items: gallery, index: activeIdx });
+                      }
+                    }}
+                  >
+                    {gallery.length > 0 ? (
+                      gallery.map((item, idx) => (
+                        <img
+                          key={idx}
+                          src={item.src}
+                          alt={item.label || ev.title}
+                          className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-out ${
+                            idx === activeIdx
+                              ? "opacity-100 scale-100"
+                              : "opacity-0 scale-105 pointer-events-none"
+                          }`}
+                        />
+                      ))
+                    ) : (
+                      <img
+                        src={heroImage}
+                        alt={heroLabel || ev.title}
+                        className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0F2419]/80 via-transparent to-transparent" />
                     <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#D48C46] text-white text-[10px] font-extrabold uppercase tracking-wider">
@@ -307,7 +455,69 @@ export const SpecialEventsSection = () => {
                         <span>{isFull ? "Full" : `${spotsLeft} left`}</span>
                       </span>
                     </div>
+
+                    {/* Active Before/After Tag Overlay + Gallery Counter */}
+                    {gallery.length > 0 && (
+                      <div className="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between gap-2">
+                        {heroTag && (
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow-sm ${
+                              heroTag === "before"
+                                ? "bg-amber-500 text-white"
+                                : "bg-emerald-600 text-white"
+                            }`}
+                          >
+                            {heroLabel || heroTag}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-xs text-white text-[10px] font-bold ml-auto">
+                          <Images className="w-3 h-3 text-[#BEE8DC]" />
+                          <span>{gallery.length} Real Photos · Tap to view</span>
+                        </span>
+                      </div>
+                    )}
                   </div>
+
+                  {/* Interactive Before & After Thumbnail Strip */}
+                  {gallery.length > 0 && (
+                    <div className="px-4 pt-3 pb-1">
+                      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                        {gallery.map((item, idx) => {
+                          const isSelected = idx === activeIdx;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() =>
+                                setActiveGalleryIndices((prev) => ({ ...prev, [evKey]: idx }))
+                              }
+                              className={`relative w-14 h-14 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                                isSelected
+                                  ? "border-[#1C3325] scale-105 shadow-sm"
+                                  : "border-transparent opacity-75 hover:opacity-100"
+                              }`}
+                              title={item.label || item.tag}
+                            >
+                              <img
+                                src={item.src}
+                                alt={item.label || `Photo ${idx + 1}`}
+                                className="w-full h-full object-cover object-top"
+                              />
+                              {item.tag && (
+                                <span
+                                  className={`absolute bottom-0 inset-x-0 text-[8.5px] font-extrabold uppercase text-center text-white py-0.2 ${
+                                    item.tag === "before" ? "bg-amber-600/90" : "bg-emerald-700/90"
+                                  }`}
+                                >
+                                  {item.tag}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="p-4 space-y-2">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -402,6 +612,101 @@ export const SpecialEventsSection = () => {
         isOpen={Boolean(selectedEvent)}
         onClose={() => setSelectedEvent(null)}
       />
+
+      {/* Fullscreen Before & After Transformation Photo Lightbox */}
+      {lightboxState && (
+        <div
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
+          onClick={() => setLightboxState(null)}
+        >
+          <div
+            className="relative w-full max-w-2xl bg-[#131A15] rounded-3xl overflow-hidden border border-white/15 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider ${
+                    lightboxState.items[lightboxState.index]?.tag === "before"
+                      ? "bg-amber-500 text-white"
+                      : "bg-emerald-600 text-white"
+                  }`}
+                >
+                  {lightboxState.items[lightboxState.index]?.label ||
+                    lightboxState.items[lightboxState.index]?.tag}
+                </span>
+                <span className="text-xs font-semibold text-white/80">
+                  {lightboxState.index + 1} / {lightboxState.items.length}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxState(null)}
+                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="relative bg-black flex items-center justify-center max-h-[72vh]">
+              <img
+                src={lightboxState.items[lightboxState.index]?.src}
+                alt={lightboxState.items[lightboxState.index]?.label || lightboxState.title}
+                className="max-h-[72vh] w-auto object-contain"
+              />
+              {lightboxState.items.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxState((prev) => ({
+                        ...prev,
+                        index: (prev.index - 1 + prev.items.length) % prev.items.length
+                      }))
+                    }
+                    className="absolute left-3 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLightboxState((prev) => ({
+                        ...prev,
+                        index: (prev.index + 1) % prev.items.length
+                      }))
+                    }
+                    className="absolute right-3 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="p-3 bg-[#131A15] flex items-center justify-center gap-2 overflow-x-auto">
+              {lightboxState.items.map((item, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setLightboxState((prev) => ({ ...prev, index: idx }))}
+                  className={`relative w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
+                    idx === lightboxState.index
+                      ? "border-[#D48C46] scale-105"
+                      : "border-transparent opacity-60 hover:opacity-100"
+                  }`}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.label || `Photo ${idx + 1}`}
+                    className="w-full h-full object-cover object-top"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };
