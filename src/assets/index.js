@@ -1,30 +1,31 @@
 // Centralized Asset Registry for SHASH Studios
-import onlineClassesPoster from "./WhatsApp Image 2026-09-27 at 2.52.24 PM.jpeg";
-import fitAndFlowPoster from "./WhatsApp Image 2026-09-27 at 2.22.27 PM.jpeg";
-import challenge21DayPoster from "./WhatsApp Image 2026-09-27 at 2.44.49 PM.jpeg";
-import challenge21DayBatch2 from "./WhatsApp Image 2026-09-27 at 3.09.29 PM (1).jpeg";
-import challenge2DaysToGo from "./WhatsApp Image 2026-09-27 at 3.09.32 PM.jpeg";
-import challengeWelcomeCard from "./WhatsApp Image 2026-09-27 at 3.09.30 PM.jpeg";
-import studioGuitarsNeon from "./WhatsApp Image 2026-09-27 at 2.52.05 PM.jpeg";
-import studioWallPilates from "./WhatsApp Image 2026-09-27 at 3.09.33 PM.jpeg";
-import logoGold3D from "./WhatsApp Image 2026-09-27 at 3.09.28 PM.jpeg";
-import logoSilverGlass from "./WhatsApp Image 2026-09-27 at 3.09.34 PM.jpeg";
-import logoRoundSignboard from "./WhatsApp Image 2026-09-27 at 3.09.28 PM (1).jpeg";
-import logoIllustratedRound from "./WhatsApp Image 2026-09-27 at 3.09.35 PM (1).jpeg";
-import visitingCard from "./WhatsApp Image 2026-09-27 at 3.09.27 PM.jpeg";
-import certificateEnvelope from "./WhatsApp Image 2026-09-27 at 3.09.29 PM.jpeg";
-import hairSerumProduct from "./WhatsApp Image 2026-09-27 at 3.09.34 PM (1).jpeg";
+import onlineClassesPoster from "./online_classes_poster.jpeg";
+import fitAndFlowPoster from "./fit_and_flow_poster.jpeg";
+import challenge21DayPoster from "./challenge_21day_poster.jpeg";
+import challenge21DayBatch2 from "./challenge_21day_batch2.jpeg";
+import challenge2DaysToGo from "./challenge_2days_to_go.jpeg";
+import challengeWelcomeCard from "./challenge_welcome_card.jpeg";
+import studioGuitarsNeon from "./studio_guitars_neon.jpeg";
+import studioWallPilates from "./studio_wall_pilates.jpeg";
+import logoGold3D from "./logo_gold_3d.jpeg";
+import logoSilverGlass from "./logo_silver_glass.jpeg";
+import logoRoundSignboard from "./logo_round_signboard.jpeg";
+import logoIllustratedRound from "./logo_illustrated_round.jpeg";
+import visitingCard from "./visiting_card.jpeg";
+import certificateEnvelope from "./certificate_envelope.jpeg";
+import hairSerumProduct from "./hair_serum_product.jpeg";
 
 // Shashirekha Yoga Postures & Transformations
-import poseAdiyogiNatarajasana from "./WhatsApp Image 2026-09-27 at 3.24.14 PM.jpeg";
-import poseAdiyogiSplitPrayer from "./WhatsApp Image 2026-09-27 at 3.24.15 PM (1).jpeg";
-import poseAdiyogiGraceStanding from "./WhatsApp Image 2026-09-27 at 3.24.15 PM.jpeg";
-import poseTempleMeditation from "./WhatsApp Image 2026-09-27 at 3.24.16 PM (1).jpeg";
-import poseHimalayaSnowMeditation from "./WhatsApp Image 2026-09-27 at 3.09.31 PM.jpeg";
-import poseHimalayaTents from "./WhatsApp Image 2026-09-27 at 3.24.16 PM (2).jpeg";
-import poseHimalayaPeakClimb from "./WhatsApp Image 2026-09-27 at 3.24.16 PM.jpeg";
-import poseBeachSplit from "./WhatsApp Image 2026-09-27 at 3.09.30 PM (1).jpeg";
-import poseHeadstandSirsasana from "./WhatsApp Image 2026-09-27 at 3.09.26 PM.jpeg";
+import poseAdiyogiNatarajasana from "./pose_adiyogi_natarajasana.jpeg";
+import poseAdiyogiSplitPrayer from "./pose_adiyogi_split_prayer.jpeg";
+import poseAdiyogiGraceStanding from "./pose_adiyogi_grace_standing.jpeg";
+import poseTempleMeditation from "./pose_temple_meditation.jpeg";
+import poseHimalayaSnowMeditation from "./pose_himalaya_snow_meditation.jpeg";
+import poseHimalayaTents from "./pose_himalaya_tents.jpeg";
+import poseHimalayaPeakClimb from "./pose_himalaya_peak_climb.jpeg";
+import poseBeachSplit from "./pose_beach_split.jpeg";
+import poseHeadstandSirsasana from "./pose_headstand_sirsasana.jpeg";
+import kidsBatchPhoto from "./kidsbatch.jpeg";
 
 // Studio Store Product Images
 import mysuruCottonMat from "./mysuru_organic_cotton_mat.jpg";
@@ -32,6 +33,7 @@ import progripRubberMat from "./progrip_rubber_yoga_mat.jpg";
 import corkPropsKit from "./cork_yoga_blocks_strap_set.jpg";
 
 // 3 Months Weight Loss Transformation (Before & After)
+import weightLossBefore from "./weight-loss/weightloss_before.jpeg";
 import weightLossBefore1 from "./weight-loss/weight_loss_before_1.jpg";
 import weightLossBefore2 from "./weight-loss/weight_loss_before_2.jpg";
 import weightLossAfter1 from "./weight-loss/weight_loss_after_1.jpg";
@@ -75,8 +77,10 @@ export const ASSETS = {
   poseHimalayaPeakClimb,
   poseBeachSplit,
   poseHeadstandSirsasana,
+  kidsBatchPhoto,
 
   // Weight Loss Transformation
+  weightLossBefore,
   weightLossBefore1,
   weightLossBefore2,
   weightLossAfter1,

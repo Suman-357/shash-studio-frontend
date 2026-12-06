@@ -16,8 +16,8 @@ const WORKSHOP_IMAGE_MAP = {
     objectPosition: "center 65%"
   },
   "kids-yoga": {
-    image: ASSETS.poseHimalayaPeakClimb,
-    objectPosition: "center 60%"
+    image: ASSETS.kidsBatchPhoto,
+    objectPosition: "center 35%"
   },
   "ashtanga-strength": {
     image: ASSETS.poseBeachSplit,
@@ -206,7 +206,8 @@ export const useBatchesQuery = (workshopId = "") => {
 };
 
 const SPECIAL_EVENT_IMAGE_MAP = {
-  "weight-loss-3m": ASSETS.weightLossAfter1,
+  "weight-loss-3m": ASSETS.weightLossAfter2,
+  "weight-loss-before": ASSETS.weightLossBefore,
   "weight-loss-before-1": ASSETS.weightLossBefore1,
   "weight-loss-before-2": ASSETS.weightLossBefore2,
   "weight-loss-after-1": ASSETS.weightLossAfter1,
@@ -221,12 +222,9 @@ const SPECIAL_EVENT_IMAGE_MAP = {
   "himalaya-peak": ASSETS.poseHimalayaPeakClimb,
 };
 
-const WEIGHT_LOSS_DEFAULT_GALLERY = [
-  { image: "weight-loss-after-1", src: ASSETS.weightLossAfter1, label: "After Transformation", tag: "after" },
-  { image: "weight-loss-before-1", src: ASSETS.weightLossBefore1, label: "Before (63 kg)", tag: "before" },
-  { image: "weight-loss-before-2", src: ASSETS.weightLossBefore2, label: "Before Journey", tag: "before" },
-  { image: "weight-loss-after-2", src: ASSETS.weightLossAfter2, label: "After · Fit & Strong", tag: "after" },
-  { image: "weight-loss-after-3", src: ASSETS.weightLossAfter3, label: "After · Confident & Active", tag: "after" },
+const WEIGHT_LOSS_BEFORE_AFTER_GALLERY = [
+  { image: "weight-loss-before", src: ASSETS.weightLossBefore, label: "Before", tag: "before" },
+  { image: "weight-loss-after-2", src: ASSETS.weightLossAfter2, label: "After Transformation", tag: "after" },
 ];
 
 /**
@@ -252,6 +250,7 @@ export const useSpecialEventsQuery = () => {
             : [];
 
           const isWeightLossEvent =
+            ev.image === "weight-loss-after-2" ||
             ev.image === "weight-loss-3m" ||
             String(ev.slug || "").toLowerCase().includes("weight-loss");
 
@@ -264,7 +263,7 @@ export const useSpecialEventsQuery = () => {
               fromApi.length > 0
                 ? fromApi
                 : isWeightLossEvent
-                  ? WEIGHT_LOSS_DEFAULT_GALLERY
+                  ? WEIGHT_LOSS_BEFORE_AFTER_GALLERY
                   : [],
           };
         });
