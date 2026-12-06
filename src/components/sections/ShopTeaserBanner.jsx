@@ -40,7 +40,7 @@ export const ShopTeaserBanner = () => {
                 <span className="text-[#D48C46]">✦</span> 100% Biodegradable
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="text-[#D48C46]">✦</span> Free Express Delivery in India
+                <span className="text-[#D48C46]">✦</span> Express Shipping Across India
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="text-[#D48C46]">✦</span> Free Cotton Carry Sling

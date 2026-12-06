@@ -56,7 +56,11 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
             : [];
       setSelectedSlot(nextSlots[0] || "");
       setPricingTier(
-        initialTier === "youtube_member" && event.memberPrice > 0 ? "youtube_member" : "standard"
+        initialTier === "monthly" && event.monthlyPrice > 0
+          ? "monthly"
+          : initialTier === "youtube_member" && event.memberPrice > 0
+            ? "youtube_member"
+            : "standard"
       );
       setError(null);
       setSuccess(null);
@@ -86,9 +90,15 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
     setFormData((prev) => ({ ...prev, [field]: val }));
   };
 
-  const hasMemberPrice = typeof event.memberPrice === "number" && event.memberPrice > 0;
+  const hasMonthlyPrice = typeof event.monthlyPrice === "number" && event.monthlyPrice > 0;
+  const isMonthlySelected = hasMonthlyPrice && pricingTier === "monthly";
+  const hasMemberPrice = !hasMonthlyPrice && typeof event.memberPrice === "number" && event.memberPrice > 0;
   const isMemberSelected = hasMemberPrice && pricingTier === "youtube_member";
-  const activePrice = isMemberSelected ? event.memberPrice : event.price;
+  const activePrice = isMonthlySelected
+    ? event.monthlyPrice
+    : isMemberSelected
+      ? event.memberPrice
+      : event.price;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -104,7 +114,11 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
         whatsapp: formData.phone.replace(/\D/g, ""),
         email: formData.email.trim().toLowerCase(),
         slot: selectedSlot || event.timingSlot,
-        pricingTier: isMemberSelected ? "youtube_member" : "standard",
+        pricingTier: isMonthlySelected
+          ? "monthly"
+          : isMemberSelected
+            ? "youtube_member"
+            : "standard",
         languagePref: formData.languagePref,
         healthNotes: formData.healthNotes,
         consentGiven: formData.consentGiven
@@ -307,25 +321,74 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
                     <span className="font-sans text-2xl font-black text-[#1C3325] tabular-nums block leading-none">
                       ₹{activePrice}
                     </span>
-                    {!isMemberSelected && event.originalPrice > event.price && (
+                    {!isMonthlySelected && !isMemberSelected && event.originalPrice > event.price && (
                       <span className="text-[11.5px] text-[#5B635E] line-through tabular-nums">
                         ₹{event.originalPrice}
                       </span>
                     )}
                     <span className="block text-[10px] text-[#52796F] font-bold mt-0.5">
-                      {isMemberSelected
-                        ? event.memberPriceLabel || "YouTube Members"
-                        : event.accessLabel || "Live Zoom Classes"}
+                      {isMonthlySelected
+                        ? `${event.monthlyPriceLabel || "Monthly Payment"} (/month)`
+                        : hasMonthlyPrice
+                          ? "One-Time Full Plan"
+                          : isMemberSelected
+                            ? event.memberPriceLabel || "YouTube Members"
+                            : event.accessLabel || "Live Zoom Classes"}
                     </span>
                   </div>
                 </div>
 
-                {/* One-time payment clarification */}
+                {/* One-time / Monthly payment clarification */}
                 <p className="text-[11.5px] font-semibold text-[#2D4A37] bg-[#F6F3ED] px-3 py-1.5 rounded-xl">
                   ✦{" "}
                   {event.paymentNote ||
                     "One-time payment for whole 21 days (Zoom live class + WhatsApp group access)"}
                 </p>
+
+                {/* Payment Plan Selector (One-Time ₹1,200 vs Monthly ₹400/mo) */}
+                {hasMonthlyPrice && (
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setPricingTier("standard")}
+                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        !isMonthlySelected
+                          ? "bg-[#1C3325] text-white border-[#1C3325] shadow-xs"
+                          : "bg-[#FAF8F5] text-[#1C3325] border-[#2D4A37]/15 hover:border-[#1C3325]/40"
+                      }`}
+                    >
+                      <span className="text-[10.5px] font-bold block opacity-85">
+                        {isKn ? "ಒಂದು ಬಾರಿ ಪಾವತಿ (3 ತಿಂಗಳು)" : "One-Time Payment (3 Months)"}
+                      </span>
+                      <div className="flex items-baseline gap-1.5 mt-0.5">
+                        <span className="text-[17px] font-black tabular-nums">₹{event.price}</span>
+                        {event.originalPrice > event.price && (
+                          <span className="text-[11px] line-through opacity-60 tabular-nums">
+                            ₹{event.originalPrice}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setPricingTier("monthly")}
+                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                        isMonthlySelected
+                          ? "bg-[#1C3325] text-white border-[#1C3325] shadow-xs"
+                          : "bg-[#FAF8F5] text-[#1C3325] border-[#2D4A37]/15 hover:border-[#1C3325]/40"
+                      }`}
+                    >
+                      <span className="text-[10.5px] font-bold block opacity-85">
+                        {isKn ? "ತಿಂಗಳ ಪಾವತಿ (Monthly)" : event.monthlyPriceLabel || "Monthly Payment"}
+                      </span>
+                      <div className="flex items-baseline gap-1 mt-0.5">
+                        <span className="text-[17px] font-black tabular-nums">₹{event.monthlyPrice}</span>
+                        <span className="text-[10.5px] font-semibold opacity-75">/ month</span>
+                      </div>
+                    </button>
+                  </div>
+                )}
 
                 {/* Pricing Tier Selector (Live Zoom ₹699 vs YouTube Members ₹549) */}
                 {hasMemberPrice && (

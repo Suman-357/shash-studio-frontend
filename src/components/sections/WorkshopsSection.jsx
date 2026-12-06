@@ -15,22 +15,23 @@ const WorkshopCardItem = ({ workshop, sectionObj, isKn, t, onRegister }) => {
   return (
     <CardSpotlight className="flex flex-col justify-between p-5 sm:p-6 bg-[#FDFBF7] border border-[#2D4A37]/10 hover:border-[#2D4A37]/25 transition-all rounded-3xl shadow-xs hover:shadow-md">
       <div className="space-y-3.5">
-        {/* Image & Badges */}
-        <div className="relative h-52 sm:h-56 w-full rounded-2xl overflow-hidden bg-neutral-100 shadow-inner">
+        {/* Image & Badge */}
+        <div
+          className="relative h-52 sm:h-56 w-full rounded-2xl overflow-hidden bg-neutral-100 shadow-inner"
+          style={workshop.bgColor ? { backgroundColor: workshop.bgColor } : undefined}
+        >
           <img
             src={workshop.image}
             alt={workshop.title}
-            className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+            className={`h-full w-full transition-transform duration-700 hover:scale-105 ${workshop.objectFit === "contain" ? "object-contain" : "object-cover"
+              }`}
             style={{ objectPosition: workshop.objectPosition || "center" }}
             loading="lazy"
           />
-          {/* Top Badges (Batch Schedule & Spots) */}
-          <div className="absolute top-3 inset-x-3 flex items-center justify-between z-10 pointer-events-none">
+          {/* Bottom Badge (Batch Schedule — keeps top poster titles & faces unobstructed) */}
+          <div className="absolute bottom-3 left-3 z-10 pointer-events-none">
             <span className="px-2.5 py-1 rounded-full bg-[#FDFBF7]/95 backdrop-blur-md text-[10.5px] font-bold text-[#1C3325] shadow-xs">
               {workshop.batchSchedule || (isKn && sectionObj ? sectionObj.nameKn : workshop.categoryLabel)}
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-[#1C3325]/85 backdrop-blur-md text-white text-[10px] font-semibold shadow-xs">
-              {workshop.spotsLeft} spots left
             </span>
           </div>
         </div>
@@ -77,8 +78,8 @@ const WorkshopCardItem = ({ workshop, sectionObj, isKn, t, onRegister }) => {
                 {isExpanded
                   ? (isKn ? "ಕಡಿಮೆ ವಿವರ ತೋರಿಸಿ ▴" : "Show less ▴")
                   : (isKn
-                      ? `+ ಇನ್ನಷ್ಟು ಓದಿ (${allFeatures.length - 2} ವಿವರಗಳು) ▾`
-                      : `+ Read more (${allFeatures.length - 2} more points) ▾`)}
+                    ? `+ ಇನ್ನಷ್ಟು ಓದಿ (${allFeatures.length - 2} ವಿವರಗಳು) ▾`
+                    : `+ Read more (${allFeatures.length - 2} more points) ▾`)}
               </span>
             </button>
           </div>
@@ -116,12 +117,12 @@ const WorkshopCardItem = ({ workshop, sectionObj, isKn, t, onRegister }) => {
           onClick={
             workshop.price === 0
               ? () =>
-                  window.open(
-                    `https://wa.me/917676405895?text=Namaskara%20Shash%20Studios%2C%20I%20would%20like%20to%20enquire%20about%20fees%20and%20timings%20for%20${encodeURIComponent(
-                      workshop.title
-                    )}.`,
-                    "_blank"
-                  )
+                window.open(
+                  `https://wa.me/917676405895?text=Namaskara%20Shash%20Studios%2C%20I%20would%20like%20to%20enquire%20about%20fees%20and%20timings%20for%20${encodeURIComponent(
+                    workshop.title
+                  )}.`,
+                  "_blank"
+                )
               : onRegister
           }
           className="w-full py-2.5 rounded-full bg-[#1C3325] text-white font-semibold text-[13px] hover:bg-[#2D4A37] transition-all flex items-center justify-center gap-2 shadow-xs group cursor-pointer"
@@ -166,7 +167,7 @@ export const WorkshopsSection = () => {
   return (
     <section id="workshops" className="w-full pt-6 sm:pt-8 pb-8 sm:pb-10 bg-[#F8F6F1] relative">
       <div className="max-w-[1280px] mx-auto px-4 md:px-8 space-y-10">
-        
+
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <div className="flex items-center justify-center gap-2">
@@ -193,11 +194,10 @@ export const WorkshopsSection = () => {
           <div className="inline-flex p-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#2D4A37]/10 shadow-[0_4px_20px_rgba(28,51,37,0.04)] max-w-full overflow-x-auto gap-1">
             <button
               onClick={() => setActiveSection("all")}
-              className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all shrink-0 cursor-pointer ${
-                activeSection === "all"
-                  ? "bg-[#1C3325] text-white shadow-xs"
-                  : "text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE]/60"
-              }`}
+              className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all shrink-0 cursor-pointer ${activeSection === "all"
+                ? "bg-[#1C3325] text-white shadow-xs"
+                : "text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE]/60"
+                }`}
               type="button"
             >
               <span>{t("sectionAll")}</span>
@@ -212,11 +212,10 @@ export const WorkshopsSection = () => {
                 <button
                   key={secKey}
                   onClick={() => setActiveSection(secKey)}
-                  className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
-                    isActive
-                      ? "bg-[#1C3325] text-white shadow-xs"
-                      : "text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE]/60"
-                  }`}
+                  className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${isActive
+                    ? "bg-[#1C3325] text-white shadow-xs"
+                    : "text-[#5B635E] hover:text-[#1C3325] hover:bg-[#EDE8DE]/60"
+                    }`}
                   type="button"
                 >
                   <span>{isKn ? sec.nameKn : sec.name}</span>

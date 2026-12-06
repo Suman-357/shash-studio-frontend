@@ -7,9 +7,11 @@ export const ProductDetailModal = ({ product, isOpen, onClose, onBuyNow }) => {
   const { lang } = useLanguage();
   const isKn = lang === "kn";
   const [selectedColor, setSelectedColor] = useState(null);
+  const [manualImage, setManualImage] = useState(null);
 
   useEffect(() => {
     if (isOpen && product) {
+      setManualImage(null);
       const colors = Array.isArray(product.colors) ? product.colors : [];
       if (product.selectedColor) {
         setSelectedColor(product.selectedColor);
@@ -36,7 +38,8 @@ export const ProductDetailModal = ({ product, isOpen, onClose, onBuyNow }) => {
 
   const colors = Array.isArray(product.colors) ? product.colors : [];
   const activeColor = selectedColor || (colors.length > 0 ? colors[0] : null);
-  const displayImage = (activeColor && activeColor.image) || product.image;
+  const gallery = Array.isArray(product.gallery) ? product.gallery : [];
+  const displayImage = manualImage || (activeColor && activeColor.image) || product.image;
   const isColorOutOfStock = activeColor ? activeColor.inStock === false : false;
   const isAvailable = product.inStock !== false && !isColorOutOfStock;
 
@@ -100,11 +103,39 @@ export const ProductDetailModal = ({ product, isOpen, onClose, onBuyNow }) => {
               </span>
             </div>
 
+            {/* Real Product Gallery Thumbnails (Flipkart / Myntra Style) */}
+            {gallery.length > 1 && (
+              <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+                {gallery.map((gItem, idx) => {
+                  const isActiveThumb = displayImage === gItem.src;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setManualImage(gItem.src)}
+                      className={`relative w-16 h-16 rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                        isActiveThumb
+                          ? "border-[#1C3325] shadow-sm scale-105"
+                          : "border-transparent opacity-75 hover:opacity-100"
+                      }`}
+                      title={gItem.label}
+                    >
+                      <img
+                        src={gItem.src}
+                        alt={gItem.label || `Photo ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             {/* Guarantees Box */}
             <div className="p-3.5 rounded-2xl bg-white border border-[#2D4A37]/10 space-y-2 text-[12px] text-[#1C3325] shadow-2xs">
               <div className="flex items-center gap-2 font-medium">
                 <Truck className="w-4 h-4 text-[#0E6848] shrink-0" />
-                <span>Free Express All-India Shipping (2–4 Days Delivery)</span>
+                <span>Express All-India Shipping (2–4 Days Delivery)</span>
               </div>
               <div className="flex items-center gap-2 font-medium">
                 <Leaf className="w-4 h-4 text-[#0E6848] shrink-0" />
@@ -184,7 +215,10 @@ export const ProductDetailModal = ({ product, isOpen, onClose, onBuyNow }) => {
                       <button
                         key={idx}
                         type="button"
-                        onClick={() => setSelectedColor(col)}
+                        onClick={() => {
+                          setSelectedColor(col);
+                          setManualImage(null);
+                        }}
                         title={outOfStock ? `${col.name} (Out of Stock)` : col.name}
                         className={`relative group flex items-center gap-2 rounded-xl border-2 p-1.5 pr-3 transition-all cursor-pointer ${
                           isSelected

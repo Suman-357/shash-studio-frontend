@@ -162,7 +162,7 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
                   : isKn ? "ಯೋಗ ಚಾಪೆ ಖರೀದಿ" : "Order Studio Yoga Mat"}
               </h3>
               <p className="text-[11px] text-[#5B635E]">
-                {isKn ? "ಭಾರತದಾದ್ಯಂತ ಉಚಿತ ವಿತರಣೆ" : "Free Express Shipping Across India"}
+                {isKn ? "ಭಾರತದಾದ್ಯಂತ ವಿತರಣೆ ಲಭ್ಯ" : "Express Shipping Across India"}
               </p>
             </div>
           </div>
@@ -224,7 +224,7 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#5B635E]">Shipping:</span>
-                  <span className="text-[#0E6848] font-bold">FREE (India Post / Bluedart)</span>
+                  <span className="text-[#0E6848] font-bold">India Post / Bluedart</span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-neutral-100 font-bold text-[14px]">
                   <span>Total Amount:</span>
@@ -435,7 +435,7 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
                 </div>
                 <div className="flex justify-between text-[#5B635E]">
                   <span>Express Domestic Courier:</span>
-                  <span className="text-[#0E6848] font-bold">FREE ✦</span>
+                  <span className="text-[#1C3325] font-semibold">India Post / Bluedart</span>
                 </div>
                 {totalSavings > 0 && (
                   <div className="flex justify-between text-[#C26D38] font-semibold">

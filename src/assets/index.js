@@ -26,11 +26,15 @@ import poseHimalayaPeakClimb from "./pose_himalaya_peak_climb.jpeg";
 import poseBeachSplit from "./pose_beach_split.jpeg";
 import poseHeadstandSirsasana from "./pose_headstand_sirsasana.jpeg";
 import kidsBatchPhoto from "./kidsbatch.jpeg";
+import carnaticMusicNadaSudha from "./carnatic_music_nada_sudha.jpg";
 
 // Studio Store Product Images
 import mysuruCottonMat from "./mysuru_organic_cotton_mat.jpg";
 import progripRubberMat from "./progrip_rubber_yoga_mat.jpg";
 import corkPropsKit from "./cork_yoga_blocks_strap_set.jpg";
+import yogaMatPinkKshama from "./yoga-mat/yogamat1.jpeg";
+import yogaMatYellowMahi from "./yoga-mat/yogamat2.jpeg";
+import yogaMatStudioShala from "./yoga-mat/yogamat3.jpeg";
 
 // 3 Months Weight Loss Transformation (Before & After)
 import weightLossBefore from "./weight-loss/weightloss_before.jpeg";
@@ -52,6 +56,9 @@ export const ASSETS = {
   mysuruCottonMat,
   progripRubberMat,
   corkPropsKit,
+  yogaMatPinkKshama,
+  yogaMatYellowMahi,
+  yogaMatStudioShala,
 
   // Posters & Flyers
   onlineClassesPoster,
@@ -78,6 +85,7 @@ export const ASSETS = {
   poseBeachSplit,
   poseHeadstandSirsasana,
   kidsBatchPhoto,
+  carnaticMusicNadaSudha,
 
   // Weight Loss Transformation
   weightLossBefore,

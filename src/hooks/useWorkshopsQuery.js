@@ -32,8 +32,8 @@ const WORKSHOP_IMAGE_MAP = {
     objectPosition: "center 70%"
   },
   "carnatic-music": {
-    image: ASSETS.studioGuitarsNeon,
-    objectPosition: "center center"
+    image: ASSETS.carnaticMusicNadaSudha,
+    objectPosition: "center 20%"
   },
   "light-music": {
     image: ASSETS.studioGuitarsNeon,
@@ -154,10 +154,13 @@ export const useSectionsQuery = () => {
 };
 
 const PRODUCT_IMAGE_MAP = {
-  "cotton-mat": ASSETS.mysuruCottonMat,
+  "cotton-mat": ASSETS.yogaMatPinkKshama,
   "progrip-mat": ASSETS.progripRubberMat,
   "cork-props-kit": ASSETS.corkPropsKit,
-  "/src/assets/mysuru_organic_cotton_mat.jpg": ASSETS.mysuruCottonMat,
+  "/src/assets/yoga-mat/yogamat1.jpeg": ASSETS.yogaMatPinkKshama,
+  "/src/assets/yoga-mat/yogamat2.jpeg": ASSETS.yogaMatYellowMahi,
+  "/src/assets/yoga-mat/yogamat3.jpeg": ASSETS.yogaMatStudioShala,
+  "/src/assets/mysuru_organic_cotton_mat.jpg": ASSETS.yogaMatPinkKshama,
   "/src/assets/progrip_rubber_yoga_mat.jpg": ASSETS.progripRubberMat,
   "/src/assets/cork_yoga_blocks_strap_set.jpg": ASSETS.corkPropsKit,
 };
@@ -172,19 +175,39 @@ export const useProductsQuery = (category = "all") => {
       const response = await getProducts(category);
       const list = response?.data || response;
       if (Array.isArray(list)) {
-        return list.map((item) => ({
-          ...item,
-          image:
-            PRODUCT_IMAGE_MAP[item.image] ||
-            PRODUCT_IMAGE_MAP[item.slug] ||
-            item.image,
-          colors: Array.isArray(item.colors)
-            ? item.colors.map((c) => ({
-                ...c,
-                image: c.image ? (PRODUCT_IMAGE_MAP[c.image] || c.image) : ""
-              }))
-            : []
-        }));
+        return list.map((item) => {
+          const isCottonMat = item.slug === "cotton-mat";
+          const resolvedColors = Array.isArray(item.colors)
+            ? item.colors.map((c) => {
+                const lower = String(c.name || "").toLowerCase();
+                let mappedImg = c.image ? (PRODUCT_IMAGE_MAP[c.image] || c.image) : "";
+                if (!mappedImg && isCottonMat) {
+                  if (lower.includes("pink") || lower.includes("kshama")) {
+                    mappedImg = ASSETS.yogaMatPinkKshama;
+                  } else if (lower.includes("yellow") || lower.includes("mahi")) {
+                    mappedImg = ASSETS.yogaMatYellowMahi;
+                  }
+                }
+                return { ...c, image: mappedImg };
+              })
+            : [];
+
+          return {
+            ...item,
+            image:
+              PRODUCT_IMAGE_MAP[item.image] ||
+              PRODUCT_IMAGE_MAP[item.slug] ||
+              item.image,
+            colors: resolvedColors,
+            gallery: isCottonMat
+              ? [
+                  { src: ASSETS.yogaMatPinkKshama, label: "Pink (Kshama)" },
+                  { src: ASSETS.yogaMatYellowMahi, label: "Yellow (Mahi)" },
+                  { src: ASSETS.yogaMatStudioShala, label: "In-Studio Practice" }
+                ]
+              : []
+          };
+        });
       }
       return [];
     }
@@ -256,6 +279,12 @@ export const useSpecialEventsQuery = () => {
 
           return {
             ...ev,
+            monthlyPrice:
+              typeof ev.monthlyPrice === "number" && ev.monthlyPrice > 0
+                ? ev.monthlyPrice
+                : isWeightLossEvent
+                  ? 400
+                  : 0,
             resolvedImage:
               SPECIAL_EVENT_IMAGE_MAP[ev.image] ||
               (ev.image && /^https?:\/\//i.test(ev.image) ? ev.image : ASSETS.challenge21DayPoster),

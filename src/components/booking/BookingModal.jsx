@@ -502,9 +502,6 @@ export const BookingModal = () => {
                                 <span className="text-[13.5px] font-bold text-[#1C3325] block mt-1">
                                   {slot.time}
                                 </span>
-                                <span className="text-[11px] text-[#5B635E] block mt-0.5">
-                                  {slot.spots ?? 5} {m.spotsLeft}
-                                </span>
                               </div>
                             );
                           })}

@@ -6,13 +6,12 @@ export const AnnouncementBar = () => {
   const { lang } = useLanguage();
 
   const tickerItems = [
-    "21 Days Yoga Challenge new batch starting from 30th November",
+    "NEW SPECIAL BATCH: 3 Months Weight Loss Transformation · ₹400/mo or ₹1,200 One-Time · Diet Chart, Personal Guidance & Exciting Prizes Every Month!",
+    "Morning 5:30 – 6:30 AM (Mon–Fri) Live on Zoom + WhatsApp Community",
     "Welcome to SHASH Studios · Live Online Batches on Zoom",
-    "New: Handcrafted Mysuru Organic Cotton & Pro-Grip Yoga Mats · Free Delivery Across India!",
+    "New: Handcrafted Mysuru Organic Cotton Yoga Mats (Pink Kshama & Yellow Mahi) · Available Now!",
     "Taught in Kannada (ಕನ್ನಡ) & English",
-    "Mysore Ashtanga, Strength Training & Ladies Yoga",
-    "Sushii Nights Bedtime Breathwork at 9:30 PM",
-    "August Batches Open · Limited Seats per Shala",
+    "Mysore Ashtanga, Strength Training, Kids Yoga & Ladies Batch",
     "“ಉಸಿರಾಡಿ. ಚಲಿಸಿ. ಗುಣಮುಖರಾಗಿ.” · Breathe. Move. Heal."
   ];
 

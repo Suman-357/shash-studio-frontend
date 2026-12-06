@@ -53,7 +53,7 @@ export const ShopPage = ({ onBuyProduct }) => {
     {
       q: "How long does shipping take across India?",
       qKn: "ಭಾರತದಾದ್ಯಂತ ಡೆಲಿವರಿ ಸಮಯ ಎಷ್ಟು?",
-      a: "All orders are dispatched from our Mysuru Shala dispatch center within 24 hours. Transit takes 2–4 business days via Bluedart / India Post Speed Post. Delivery is 100% free with tracking link sent on WhatsApp.",
+      a: "All orders are dispatched from our Mysuru Shala dispatch center within 24 hours. Transit takes 2–4 business days via Bluedart / India Post Speed Post, with your tracking link sent directly on WhatsApp.",
       aKn: "ಆರ್ಡರ್ ಮಾಡಿದ ೨೪ ಗಂಟೆಗಳಲ್ಲಿ ಮೈಸೂರಿನಿಂದ ರವಾನಿಸಲಾಗುತ್ತದೆ. ೨ ರಿಂದ ೪ ದಿನಗಳಲ್ಲಿ ನಿಮ್ಮ ಮನೆ ಬಾಗಿಲಿಗೆ ತಲುಪುತ್ತದೆ."
     }
   ];
@@ -208,7 +208,7 @@ export const ShopPage = ({ onBuyProduct }) => {
         <div className="flex items-center justify-between flex-wrap gap-2 pt-2.5 text-[12px] text-[#5B635E]">
           <div className="flex items-center gap-4 flex-wrap">
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="flex items-center gap-1"><Check className="w-3.5 h-3.5 text-[#0E6848]" /> Free All-India Delivery (2–4 Days)</span>
+              <span className="flex items-center gap-1"><Check className="w-3.5 h-3.5 text-[#0E6848]" /> All-India Shipping (2–4 Days)</span>
             </span>
             <span className="hidden sm:inline text-neutral-300">•</span>
             <span className="hidden sm:flex items-center gap-1.5 font-medium">
@@ -288,7 +288,7 @@ export const ShopPage = ({ onBuyProduct }) => {
                           SHASH Studios
                         </span>
                         <span className="text-[#0E6848] font-bold bg-[#E3F5EE] px-2 py-0.5 rounded-full">
-                          Free Delivery
+                          Ships in 24h
                         </span>
                       </div>
 

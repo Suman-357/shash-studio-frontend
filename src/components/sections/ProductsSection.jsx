@@ -35,8 +35,8 @@ export const ProductsSection = ({ onBuyProduct }) => {
 
           <p className="text-[14px] sm:text-[15px] text-[#5B635E] leading-relaxed">
             {isKn
-              ? "ನೈಸರ್ಗಿಕ ಸಾವಯವ ಸಾಮಗ್ರಿಗಳು, ಆಸನ ಭಂಗಿಯ ನಿಖರತೆ ಮತ್ತು ಜಾರದ ಹಿಡಿತಕ್ಕಾಗಿ ವಿನ್ಯಾಸಗೊಳಿಸಲಾದ ವಿಶೇಷ ಚಾಪೆಗಳು. ಭಾರತದಾದ್ಯಂತ ಉಚಿತ ಹೋಮ್ ಡೆಲಿವರಿ."
-              : "Consciously crafted with organic handloom fibers and eco tree rubber for grounding stability, joint comfort, and authentic daily sadhana. Delivered free across India."}
+              ? "ನೈಸರ್ಗಿಕ ಸಾವಯವ ಸಾಮಗ್ರಿಗಳು, ಆಸನ ಭಂಗಿಯ ನಿಖರತೆ ಮತ್ತು ಜಾರದ ಹಿಡಿತಕ್ಕಾಗಿ ವಿನ್ಯಾಸಗೊಳಿಸಲಾದ ವಿಶೇಷ ಚಾಪೆಗಳು. ಭಾರತದಾದ್ಯಂತ ಹೋಮ್ ಡೆಲಿವರಿ ಲಭ್ಯ."
+              : "Consciously crafted with organic handloom fibers and eco tree rubber for grounding stability, joint comfort, and authentic daily sadhana. Shipped across India."}
           </p>
         </div>
 
@@ -91,7 +91,7 @@ export const ProductsSection = ({ onBuyProduct }) => {
                         {mat.badge || "Handloom"}
                       </span>
                       <span className="text-[11px] font-bold text-[#0E6848] bg-[#E3F5EE] px-2 py-0.5 rounded-full">
-                        Free All-India Delivery
+                        All-India Shipping
                       </span>
                     </div>
                     <h3 className="font-sans text-2xl font-bold text-[#1C3325] leading-snug">
@@ -219,7 +219,7 @@ export const ProductsSection = ({ onBuyProduct }) => {
                     </button>
 
                     <a
-                      href={`https://wa.me/917676405895?text=Namaskara%20Shashirekha%2C%20I%20would%20like%20to%20order%20the%20${encodeURIComponent(mat.title)}%20(₹${mat.price})%20with%20free%20home%20delivery.`}
+                      href={`https://wa.me/917676405895?text=Namaskara%20Shashirekha%2C%20I%20would%20like%20to%20order%20the%20${encodeURIComponent(mat.title)}%20(₹${mat.price}).`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="py-3 px-4 rounded-full border border-[#2D4A37]/20 bg-white text-[#1C3325] hover:bg-[#EDE8DE] font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-colors"
