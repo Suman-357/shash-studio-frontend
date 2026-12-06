@@ -36,7 +36,7 @@ const WORKSHOP_IMAGE_MAP = {
     objectPosition: "center 20%"
   },
   "light-music": {
-    image: ASSETS.studioGuitarsNeon,
+    image: ASSETS.lightMusicPhoto,
     objectPosition: "center center"
   },
   "postpartum-wellness": {
@@ -158,7 +158,6 @@ const PRODUCT_IMAGE_MAP = {
   "progrip-mat": ASSETS.progripRubberMat,
   "cork-props-kit": ASSETS.corkPropsKit,
   "/src/assets/yoga-mat/yogamat1.jpeg": ASSETS.yogaMatPinkKshama,
-  "/src/assets/yoga-mat/yogamat2.jpeg": ASSETS.yogaMatYellowMahi,
   "/src/assets/yoga-mat/yogamat3.jpeg": ASSETS.yogaMatStudioShala,
   "/src/assets/mysuru_organic_cotton_mat.jpg": ASSETS.yogaMatPinkKshama,
   "/src/assets/progrip_rubber_yoga_mat.jpg": ASSETS.progripRubberMat,
@@ -180,12 +179,12 @@ export const useProductsQuery = (category = "all") => {
           const resolvedColors = Array.isArray(item.colors)
             ? item.colors.map((c) => {
                 const lower = String(c.name || "").toLowerCase();
-                let mappedImg = c.image ? (PRODUCT_IMAGE_MAP[c.image] || c.image) : "";
+                let mappedImg = c.image ? (PRODUCT_IMAGE_MAP[c.image] || (c.image.includes("yogamat2") ? "" : c.image)) : "";
                 if (!mappedImg && isCottonMat) {
                   if (lower.includes("pink") || lower.includes("kshama")) {
                     mappedImg = ASSETS.yogaMatPinkKshama;
                   } else if (lower.includes("yellow") || lower.includes("mahi")) {
-                    mappedImg = ASSETS.yogaMatYellowMahi;
+                    mappedImg = ASSETS.yogaMatStudioShala;
                   }
                 }
                 return { ...c, image: mappedImg };
@@ -202,8 +201,7 @@ export const useProductsQuery = (category = "all") => {
             gallery: isCottonMat
               ? [
                   { src: ASSETS.yogaMatPinkKshama, label: "Pink (Kshama)" },
-                  { src: ASSETS.yogaMatYellowMahi, label: "Yellow (Mahi)" },
-                  { src: ASSETS.yogaMatStudioShala, label: "In-Studio Practice" }
+                  { src: ASSETS.yogaMatStudioShala, label: "Yellow (Mahi) · In-Studio" }
                 ]
               : []
           };

@@ -6,7 +6,7 @@ export const AnnouncementBar = () => {
   const { lang } = useLanguage();
 
   const tickerItems = [
-    "NEW SPECIAL BATCH: 3 Months Weight Loss Transformation · ₹400/mo or ₹1,200 One-Time · Diet Chart, Personal Guidance & Exciting Prizes Every Month!",
+    "NEW SPECIAL BATCH: 3 Months Weight Loss Transformation · ₹1,200 One-Time (Just ₹400/month!) · Diet Chart, Personal Guidance & Exciting Prizes Every Month!",
     "Morning 5:30 – 6:30 AM (Mon–Fri) Live on Zoom + WhatsApp Community",
     "Welcome to SHASH Studios · Live Online Batches on Zoom",
     "New: Handcrafted Mysuru Organic Cotton Yoga Mats (Pink Kshama & Yellow Mahi) · Available Now!",
