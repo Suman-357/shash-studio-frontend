@@ -280,8 +280,8 @@ export const useSpecialEventsQuery = () => {
             monthlyPrice:
               typeof ev.monthlyPrice === "number" && ev.monthlyPrice > 0
                 ? ev.monthlyPrice
-                : isWeightLossEvent
-                  ? 400
+                : isWeightLossEvent && typeof ev.price === "number" && ev.price > 0
+                  ? Math.round(ev.price / 3)
                   : 0,
             resolvedImage:
               SPECIAL_EVENT_IMAGE_MAP[ev.image] ||

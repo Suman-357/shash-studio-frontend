@@ -62,17 +62,14 @@ export const SpecialEventsSection = () => {
     return null;
   }
 
-  const isSingleFeatured = specialEvents.length === 1;
-
   return (
     <section
       id="special-events"
       className="w-full pt-1 sm:pt-2 pb-3 sm:pb-5 max-w-[1280px] mx-auto px-3 sm:px-6 md:px-8 scroll-mt-24 sm:scroll-mt-32"
     >
-      {/* Featured Compact Single-Event Spotlight */}
-      {isSingleFeatured ? (
-        (() => {
-          const ev = specialEvents[0];
+      {/* Full-Width Spotlight Event List */}
+      <div className="space-y-4 sm:space-y-5">
+        {specialEvents.map((ev) => {
           const evKey = ev._id || ev.slug;
           const spotsLeft =
             ev.spotsAvailable ?? Math.max(0, (ev.capacity || 50) - (ev.enrolledCount || 0));
@@ -93,7 +90,7 @@ export const SpecialEventsSection = () => {
           const heroLabel = gallery.length > 0 ? gallery[activeIdx]?.label : "";
 
           return (
-            <div className="relative p-[2px] overflow-hidden rounded-2xl sm:rounded-3xl shadow-lg group">
+            <div key={evKey} className="relative p-[2px] overflow-hidden rounded-2xl sm:rounded-3xl shadow-lg group">
               {/* Subtle Animated Conic Border */}
               <div
                 className="absolute -inset-[150%] animate-border-spin opacity-80 pointer-events-none"
@@ -113,9 +110,8 @@ export const SpecialEventsSection = () => {
                     onMouseLeave={() => setPausedEventKey(null)}
                   >
                     <div
-                      className={`relative w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#1C3325] h-72 sm:h-80 lg:h-full lg:min-h-[340px] shadow-md border border-[#D48C46]/30 ${
-                        gallery.length > 0 ? "cursor-pointer" : ""
-                      }`}
+                      className={`relative w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#1C3325] h-72 sm:h-80 lg:h-full lg:min-h-[340px] shadow-md border border-[#D48C46]/30 ${gallery.length > 0 ? "cursor-pointer" : ""
+                        }`}
                       onClick={() => {
                         if (gallery.length > 0) {
                           setLightboxState({ title: ev.title, items: gallery, index: activeIdx });
@@ -128,11 +124,10 @@ export const SpecialEventsSection = () => {
                             key={idx}
                             src={item.src}
                             alt={item.label || ev.title}
-                            className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-out ${
-                              idx === activeIdx
-                                ? "opacity-100 scale-100"
-                                : "opacity-0 scale-105 pointer-events-none"
-                            }`}
+                            className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-out ${idx === activeIdx
+                              ? "opacity-100 scale-100"
+                              : "opacity-0 scale-105 pointer-events-none"
+                              }`}
                           />
                         ))
                       ) : (
@@ -148,9 +143,8 @@ export const SpecialEventsSection = () => {
                       <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-end gap-2">
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-bold">
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              isFull ? "bg-red-400" : "bg-emerald-400 animate-pulse"
-                            }`}
+                            className={`w-1.5 h-1.5 rounded-full ${isFull ? "bg-red-400" : "bg-emerald-400 animate-pulse"
+                              }`}
                           />
                           {isFull ? "Sold Out" : `${spotsLeft} spots left`}
                         </span>
@@ -160,9 +154,8 @@ export const SpecialEventsSection = () => {
                       <div className="absolute bottom-2.5 inset-x-3 text-white flex items-center justify-between gap-2">
                         {heroTag ? (
                           <span
-                            className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider ${
-                              heroTag === "before" ? "bg-amber-500 text-white" : "bg-emerald-600 text-white"
-                            }`}
+                            className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider ${heroTag === "before" ? "bg-amber-500 text-white" : "bg-emerald-600 text-white"
+                              }`}
                           >
                             {heroLabel || heroTag}
                           </span>
@@ -333,10 +326,10 @@ export const SpecialEventsSection = () => {
                                 key={idx}
                                 {...(opt.url
                                   ? {
-                                      href: opt.url,
-                                      target: "_blank",
-                                      rel: "noopener noreferrer"
-                                    }
+                                    href: opt.url,
+                                    target: "_blank",
+                                    rel: "noopener noreferrer"
+                                  }
                                   : {})}
                                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#2D4A37]/15 hover:border-[#2D4A37]/35 transition-all shadow-2xs group"
                               >
@@ -365,200 +358,8 @@ export const SpecialEventsSection = () => {
               </div>
             </div>
           );
-        })()
-      ) : (
-        /* Compact Multi-Event Grid */
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {specialEvents.map((ev) => {
-            const evKey = ev._id || ev.slug;
-            const spotsLeft =
-              ev.spotsAvailable ?? Math.max(0, (ev.capacity || 50) - (ev.enrolledCount || 0));
-            const isFull = ev.isFull || spotsLeft <= 0 || ev.status === "full";
-            const gallery = Array.isArray(ev.resolvedGallery) ? ev.resolvedGallery : [];
-            const activeIdx = activeGalleryIndices[evKey] ?? 0;
-            const heroImage =
-              gallery.length > 0 ? gallery[activeIdx]?.src || ev.resolvedImage : ev.resolvedImage;
-            const heroTag = gallery.length > 0 ? gallery[activeIdx]?.tag : "";
-            const heroLabel = gallery.length > 0 ? gallery[activeIdx]?.label : "";
-
-            return (
-              <div
-                key={evKey}
-                className="flex flex-col justify-between rounded-2xl bg-[#FDFBF7] border border-[#D48C46]/30 shadow-md hover:shadow-lg transition-all overflow-hidden"
-              >
-                <div
-                  onMouseEnter={() => setPausedEventKey(evKey)}
-                  onMouseLeave={() => setPausedEventKey(null)}
-                >
-                  <div
-                    className="relative h-56 sm:h-64 w-full bg-[#1C3325] overflow-hidden cursor-pointer group"
-                    onClick={() => {
-                      if (gallery.length > 0) {
-                        setLightboxState({ title: ev.title, items: gallery, index: activeIdx });
-                      }
-                    }}
-                  >
-                    {gallery.length > 0 ? (
-                      gallery.map((item, idx) => (
-                        <img
-                          key={idx}
-                          src={item.src}
-                          alt={item.label || ev.title}
-                          className={`absolute inset-0 w-full h-full object-cover object-top transition-all duration-700 ease-out ${
-                            idx === activeIdx
-                              ? "opacity-100 scale-100"
-                              : "opacity-0 scale-105 pointer-events-none"
-                          }`}
-                        />
-                      ))
-                    ) : (
-                      <img
-                        src={heroImage}
-                        alt={heroLabel || ev.title}
-                        className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F2419]/80 via-transparent to-transparent" />
-                    <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-end gap-2">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-bold">
-                        <Users className="w-3 h-3 text-[#BEE8DC]" />
-                        <span>{isFull ? "Full" : `${spotsLeft} left`}</span>
-                      </span>
-                    </div>
-
-                    {/* Active Before/After Tag Overlay */}
-                    {gallery.length > 0 && heroTag && (
-                      <div className="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between gap-2">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider shadow-sm ${
-                            heroTag === "before"
-                              ? "bg-amber-500 text-white"
-                              : "bg-emerald-600 text-white"
-                          }`}
-                        >
-                          {heroLabel || heroTag}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="p-4 space-y-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#C26D38]">
-                        ✦ {isKn ? ev.badgeKn || ev.badge : ev.badge}
-                      </span>
-                      {ev.ageLimit && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#1C3325] text-[10px] font-extrabold">
-                          Age: {ev.ageLimit}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="font-sans text-lg font-extrabold text-[#1C3325] leading-snug">
-                      {isKn && ev.titleKn ? ev.titleKn : ev.title} · {ev.eventDateLabel}
-                    </h3>
-                    <p className="text-[12.5px] text-[#5B635E] leading-snug line-clamp-2">
-                      {isKn && ev.descriptionKn ? ev.descriptionKn : ev.description}
-                    </p>
-
-                    <div className="flex flex-wrap gap-1.5">
-                      {(ev.slots?.length ? ev.slots : [ev.timingSlot]).map((slot) => (
-                        <span
-                          key={slot}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F6F3ED] text-[#1C3325] text-[11px] font-semibold"
-                        >
-                          <Clock className="w-3 h-3 text-[#C26D38]" />
-                          {slot}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Highlights + Standout Gold Trophy Banner for Monthly Prizes */}
-                    {Array.isArray(ev.highlights) && ev.highlights.length > 0 && (
-                      <div className="space-y-1.5 pt-1">
-                        {ev.highlights
-                          .filter((item) => /prize|reward|ಬಹುಮಾನ/i.test(item))
-                          .map((prizeItem, idx) => (
-                            <div
-                              key={`prize-${idx}`}
-                              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#FEF3D6] via-[#FDE6B0] to-[#FEF3D6] border border-[#D48C46]/60 text-[#8A4B08] text-[12px] font-extrabold shadow-xs"
-                            >
-                              <Trophy className="w-4 h-4 text-[#C26D38] shrink-0" />
-                              <span>{prizeItem}</span>
-                            </div>
-                          ))}
-                        <div className="grid grid-cols-1 gap-1 text-[11.5px] text-[#1C3325] font-semibold">
-                          {ev.highlights
-                            .filter((item) => !/prize|reward|ಬಹುಮಾನ/i.test(item))
-                            .slice(0, 3)
-                            .map((item, idx) => (
-                              <span key={idx} className="inline-flex items-center gap-1.5">
-                                <Check className="w-3.5 h-3.5 text-[#2D4A37] shrink-0" />
-                                <span>{item}</span>
-                              </span>
-                            ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {Array.isArray(ev.altAccessOptions) && ev.altAccessOptions.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {ev.altAccessOptions.map((opt, idx) => (
-                          <span
-                            key={idx}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-[#2D4A37]/15 text-[10.5px] font-bold text-[#1C3325]"
-                          >
-                            <span>{opt.label}:</span>
-                            <span className="text-[#C26D38]">₹{opt.price}</span>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="px-4 pb-4 pt-2.5 border-t border-[#2D4A37]/10 flex items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#5B635E] block">
-                      {typeof ev.monthlyPrice === "number" && ev.monthlyPrice > 0
-                        ? isKn
-                          ? `ಒಂದು ಬಾರಿ ಪಾವತಿ (ತಿಂಗಳಿಗೆ ₹${ev.monthlyPrice})`
-                          : `One-Time · Just ₹${ev.monthlyPrice}/mo`
-                        : ev.accessLabel || (isKn ? "ನೋಂದಣಿ ಶುಲ್ಕ" : "Zoom Live")}
-                    </span>
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="font-sans text-xl font-black text-[#1C3325] tabular-nums">
-                        ₹{ev.price}
-                      </span>
-                      {ev.originalPrice > ev.price && (
-                        <span className="text-xs text-[#5B635E] line-through tabular-nums">
-                          ₹{ev.originalPrice}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={isFull}
-                    onClick={() => openRegisterModal(ev, "standard")}
-                    className="px-4 py-2.5 rounded-full bg-[#1C3325] hover:bg-[#2D4A37] text-white font-bold text-[12.5px] shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                  >
-                    <span>
-                      {isFull
-                        ? isKn
-                          ? "ಭರ್ತಿಯಾಗಿದೆ"
-                          : "Batch Full"
-                        : isKn
-                          ? `₹${ev.price} ಪಾವತಿಸಿ`
-                          : `Register · ₹${ev.price}`}
-                    </span>
-                    {!isFull && <ArrowRight className="w-3.5 h-3.5" />}
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+        })}
+      </div>
 
       {/* Dedicated Fast 1-Step Special Event Registration & Razorpay Modal */}
       <SpecialEventModal
@@ -581,11 +382,10 @@ export const SpecialEventsSection = () => {
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
               <div className="flex items-center gap-2">
                 <span
-                  className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider ${
-                    lightboxState.items[lightboxState.index]?.tag === "before"
-                      ? "bg-amber-500 text-white"
-                      : "bg-emerald-600 text-white"
-                  }`}
+                  className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider ${lightboxState.items[lightboxState.index]?.tag === "before"
+                    ? "bg-amber-500 text-white"
+                    : "bg-emerald-600 text-white"
+                    }`}
                 >
                   {lightboxState.items[lightboxState.index]?.label ||
                     lightboxState.items[lightboxState.index]?.tag}
@@ -645,11 +445,10 @@ export const SpecialEventsSection = () => {
                   key={idx}
                   type="button"
                   onClick={() => setLightboxState((prev) => ({ ...prev, index: idx }))}
-                  className={`relative w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${
-                    idx === lightboxState.index
-                      ? "border-[#D48C46] scale-105"
-                      : "border-transparent opacity-60 hover:opacity-100"
-                  }`}
+                  className={`relative w-14 h-14 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer transition-all ${idx === lightboxState.index
+                    ? "border-[#D48C46] scale-105"
+                    : "border-transparent opacity-60 hover:opacity-100"
+                    }`}
                 >
                   <img
                     src={item.src}
