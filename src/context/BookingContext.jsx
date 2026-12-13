@@ -30,7 +30,9 @@ const getSlotsForWorkshop = (workshop, allBatches = []) => {
       label: b.title,
       labelKn: b.titleKn,
       period: b.slotTime.includes("AM") ? "Morning" : b.slotTime.includes("PM") ? "Evening" : "Batch",
-      spots: b.spotsAvailable ?? Math.max(0, (b.capacity || 20) - (b.enrolledCount || 0))
+      spots: b.spotsAvailable ?? Math.max(0, (b.capacity || 20) - (b.enrolledCount || 0)),
+      billingMode: b.billingMode || "one_time",
+      subscriptionConfig: b.subscriptionConfig || null
     }));
   }
 
@@ -52,7 +54,7 @@ const getSlotsForWorkshop = (workshop, allBatches = []) => {
 };
 
 export const BookingProvider = ({ children }) => {
-  const { pay: launchRazorpay } = useRazorpay();
+  const { pay: launchRazorpay, subscribe: launchRazorpaySubscription } = useRazorpay();
   const { data: workshops = [] } = useWorkshopsQuery("all");
   const { data: sections = [] } = useSectionsQuery();
   const { data: batches = [] } = useBatchesQuery();
@@ -61,6 +63,7 @@ export const BookingProvider = ({ children }) => {
   const [selectedSection, setSelectedSection] = useState("yoga");
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState(null);
+  const [billingType, setBillingType] = useState("one_time");
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(null);
@@ -135,6 +138,16 @@ export const BookingProvider = ({ children }) => {
     setSelectedSlot(slot);
   };
 
+  // Keep billingType in sync whenever selectedSlot changes
+  useEffect(() => {
+    const mode = selectedSlot?.billingMode || "one_time";
+    if (mode === "subscription") {
+      setBillingType("subscription");
+    } else if (mode === "one_time") {
+      setBillingType("one_time");
+    }
+  }, [selectedSlot]);
+
   const openBookingModal = (workshopId = null, sectionId = null) => {
     setBookingError(null);
     setBookingSuccess(null);
@@ -186,12 +199,21 @@ export const BookingProvider = ({ children }) => {
         selectedWorkshop.timingSlot ||
         "Mysuru Shala Live Batch";
 
+      const effectiveBillingMode = selectedSlot?.billingMode || "one_time";
+      const resolvedBillingType =
+        effectiveBillingMode === "subscription"
+          ? "subscription"
+          : effectiveBillingMode === "both" && billingType === "subscription"
+            ? "subscription"
+            : "one_time";
+
       const payload = {
         fullName: formData.fullName,
         whatsapp: formData.phone,
         email: formData.email,
         workshopId: workshopIdentifier,
         ...(selectedSlot?.batchId ? { batchId: selectedSlot.batchId } : {}),
+        billingType: resolvedBillingType,
         slot: currentSlotString,
         languagePref: formData.languagePref,
         healthNotes: formData.healthNotes,
@@ -204,7 +226,42 @@ export const BookingProvider = ({ children }) => {
         throw new Error(result?.message || "Registration failed. Please try again.");
       }
 
-      // Launch Razorpay checkout popup
+      if (resolvedBillingType === "subscription") {
+        await launchRazorpaySubscription({
+          type: "workshop",
+          bookingId: bookingData.bookingId,
+          customerName: formData.fullName,
+          customerEmail: formData.email,
+          customerPhone: formData.phone,
+          description: `${selectedWorkshop.title} — Auto-Pay Subscription`,
+          onSuccess: (verifiedData) => {
+            setIsSubmitting(false);
+            setBookingSuccess({
+              ...bookingData,
+              billingType: "subscription",
+              subscriptionCode: verifiedData.subscriptionCode || "",
+              razorpaySubscriptionId: verifiedData.razorpay_subscription_id || verifiedData.razorpaySubscriptionId || "",
+              subscriptionStatus: verifiedData.subscriptionStatus || "active",
+              period: verifiedData.period || selectedSlot?.subscriptionConfig?.period || "monthly",
+              totalCycles: verifiedData.totalCycles || selectedSlot?.subscriptionConfig?.totalCycles || 12,
+              paymentStatus: "completed",
+              razorpayPaymentId: verifiedData.razorpay_payment_id || verifiedData.paymentId,
+              whatsappGroupLink: verifiedData.whatsappGroupLink || "",
+            });
+          },
+          onFailure: (err) => {
+            setIsSubmitting(false);
+            if (err?.cancelled) {
+              setBookingError("Subscription setup was cancelled. You can retry whenever you're ready.");
+            } else {
+              setBookingError(err?.message || "Subscription could not be completed. Please try again.");
+            }
+          }
+        });
+        return;
+      }
+
+      // Launch standard one-time Razorpay checkout popup
       await launchRazorpay({
         type: "workshop",
         workshopId: workshopIdentifier,
@@ -252,6 +309,8 @@ export const BookingProvider = ({ children }) => {
         selectComboPass,
         selectedSlot,
         setSelectedSlot: selectSlot,
+        billingType,
+        setBillingType,
         currentStep,
         setCurrentStep,
         formData,

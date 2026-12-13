@@ -21,7 +21,7 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
   const { lang } = useLanguage();
   const isKn = lang === "kn";
   const queryClient = useQueryClient();
-  const { pay: launchRazorpay } = useRazorpay();
+  const { pay: launchRazorpay, subscribe: launchRazorpaySubscription } = useRazorpay();
   const bodyRef = useRef(null);
 
   const slots =
@@ -33,6 +33,7 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
 
   const [selectedSlot, setSelectedSlot] = useState(slots[0] || "");
   const [pricingTier, setPricingTier] = useState(initialTier);
+  const [billingType, setBillingType] = useState("one_time");
   const [formData, setFormData] = useState({
     fullName: "",
     phone: "",
@@ -58,6 +59,7 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
       setPricingTier(
         initialTier === "youtube_member" && event.memberPrice > 0 ? "youtube_member" : "standard"
       );
+      setBillingType(event.billingMode === "subscription" ? "subscription" : "one_time");
       setError(null);
       setSuccess(null);
       if (bodyRef.current) {
@@ -88,8 +90,29 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
 
   const hasMonthlyInfo = typeof event.monthlyPrice === "number" && event.monthlyPrice > 0;
   const hasMemberPrice = typeof event.memberPrice === "number" && event.memberPrice > 0;
-  const isMemberSelected = hasMemberPrice && pricingTier === "youtube_member";
-  const activePrice = isMemberSelected ? event.memberPrice : event.price;
+  const evBillingMode = event.billingMode || "one_time";
+  const evSubCfg = event.subscriptionConfig || null;
+  const hasSubscriptionOption = evBillingMode !== "one_time" && Number(evSubCfg?.price) > 0;
+  const isSubscriptionSelected =
+    hasSubscriptionOption && (evBillingMode === "subscription" || billingType === "subscription");
+  const periodShort =
+    evSubCfg?.period === "weekly"
+      ? isKn
+        ? "ವಾರ"
+        : "wk"
+      : evSubCfg?.period === "yearly"
+        ? isKn
+          ? "ವರ್ಷ"
+          : "yr"
+        : isKn
+          ? "ತಿಂಗಳು"
+          : "mo";
+  const isMemberSelected = !isSubscriptionSelected && hasMemberPrice && pricingTier === "youtube_member";
+  const activePrice = isSubscriptionSelected
+    ? Number(evSubCfg.price)
+    : isMemberSelected
+      ? event.memberPrice
+      : event.price;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -106,6 +129,7 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
         email: formData.email.trim().toLowerCase(),
         slot: selectedSlot || event.timingSlot,
         pricingTier: isMemberSelected ? "youtube_member" : "standard",
+        billingType: isSubscriptionSelected ? "subscription" : "one_time",
         languagePref: formData.languagePref,
         healthNotes: formData.healthNotes,
         consentGiven: formData.consentGiven
@@ -114,6 +138,47 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
       const bookingData = regRes?.data || regRes;
       if (!bookingData?.bookingId) {
         throw new Error(regRes?.message || "Could not initiate registration. Please try again.");
+      }
+
+      if (isSubscriptionSelected) {
+        await launchRazorpaySubscription({
+          type: "special_event",
+          bookingId: bookingData.bookingId,
+          customerName: formData.fullName.trim(),
+          customerEmail: formData.email.trim().toLowerCase(),
+          customerPhone: formData.phone.replace(/\D/g, ""),
+          description: `${event.title} · Auto-Pay Subscription`,
+          onSuccess: (verifiedData) => {
+            setIsSubmitting(false);
+            queryClient.invalidateQueries({ queryKey: ["special-events"] });
+            setSuccess({
+              ...bookingData,
+              billingType: "subscription",
+              subscriptionCode: verifiedData.subscriptionCode || "",
+              razorpaySubscriptionId:
+                verifiedData.razorpay_subscription_id || verifiedData.razorpaySubscriptionId || "",
+              paymentStatus: "completed",
+              razorpayPaymentId: verifiedData.razorpay_payment_id || verifiedData.paymentId,
+              whatsappGroupLink: verifiedData.whatsappGroupLink || ""
+            });
+            if (bodyRef.current) {
+              bodyRef.current.scrollTo({ top: 0, behavior: "smooth" });
+            }
+          },
+          onFailure: (err) => {
+            setIsSubmitting(false);
+            if (err?.cancelled) {
+              setError(
+                isKn
+                  ? "ಚಂದಾದಾರಿಕೆ ಪ್ರಕ್ರಿಯೆಯನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ. ನೀವು ಸಿದ್ಧವಾದಾಗ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಬಹುದು."
+                  : "Subscription checkout was cancelled. You can retry whenever you're ready."
+              );
+            } else {
+              setError(err?.message || "Subscription could not be completed. Please try again.");
+            }
+          }
+        });
+        return;
       }
 
       await launchRazorpay({
@@ -237,6 +302,12 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
                   <span className="text-[#5B635E]">WhatsApp:</span>
                   <span className="text-[#1C3325]">+91 {success.whatsapp}</span>
                 </div>
+                {success.subscriptionCode && (
+                  <div className="flex justify-between">
+                    <span className="text-[#5B635E]">Subscription ID:</span>
+                    <span className="font-mono font-bold text-[#1C3325]">{success.subscriptionCode}</span>
+                  </div>
+                )}
                 {success.razorpayPaymentId && (
                   <div className="flex justify-between">
                     <span className="text-[#5B635E]">Payment Ref:</span>
@@ -307,27 +378,77 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
                   <div className="text-right shrink-0">
                     <span className="font-sans text-2xl font-black text-[#1C3325] tabular-nums block leading-none">
                       ₹{activePrice}
+                      {isSubscriptionSelected && (
+                        <span className="text-[12px] font-bold text-[#52796F]">/{periodShort}</span>
+                      )}
                     </span>
-                    {!isMemberSelected && event.originalPrice > event.price && (
+                    {!isMemberSelected && !isSubscriptionSelected && event.originalPrice > event.price && (
                       <span className="text-[11.5px] text-[#5B635E] line-through tabular-nums">
                         ₹{event.originalPrice}
                       </span>
                     )}
                     <span className="block text-[10px] text-[#52796F] font-bold mt-0.5">
-                      {hasMonthlyInfo
-                        ? `One-Time (Just ₹${event.monthlyPrice}/mo)`
-                        : isMemberSelected
-                          ? event.memberPriceLabel || "YouTube Members"
-                          : event.accessLabel || "Live Zoom Classes"}
+                      {isSubscriptionSelected
+                        ? isKn
+                          ? evSubCfg?.labelKn || "ಮಾಸಿಕ ಆಟೋ-ಪೇ"
+                          : evSubCfg?.label || "Monthly Auto-Pay"
+                        : hasMonthlyInfo
+                          ? `One-Time (Just ₹${event.monthlyPrice}/mo)`
+                          : isMemberSelected
+                            ? event.memberPriceLabel || "YouTube Members"
+                            : event.accessLabel || "Live Zoom Classes"}
                     </span>
                   </div>
                 </div>
 
-                {/* One-time payment clarification */}
+                {/* Billing Mode Selector (One-Time vs Recurring Auto-Pay Subscription) */}
+                {hasSubscriptionOption && evBillingMode === "both" && (
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setBillingType("one_time")}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        !isSubscriptionSelected
+                          ? "bg-[#1C3325] text-white border-[#1C3325] shadow-xs"
+                          : "bg-[#FAF8F5] text-[#1C3325] border-[#2D4A37]/15 hover:border-[#1C3325]/40"
+                      }`}
+                    >
+                      <span className="text-[10.5px] font-bold block opacity-85">
+                        {isKn ? "ಒಂದು ಬಾರಿ ಪಾವತಿ" : "One-Time Full Payment"}
+                      </span>
+                      <span className="text-[16px] font-black tabular-nums">₹{event.price}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setBillingType("subscription")}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        isSubscriptionSelected
+                          ? "bg-[#1C3325] text-white border-[#1C3325] shadow-xs"
+                          : "bg-[#FAF8F5] text-[#1C3325] border-[#2D4A37]/15 hover:border-[#1C3325]/40"
+                      }`}
+                    >
+                      <span className="text-[10.5px] font-bold block opacity-85">
+                        {isKn
+                          ? evSubCfg?.labelKn || "ಮಾಸಿಕ ಆಟೋ-ಪೇ"
+                          : evSubCfg?.label || "Monthly Auto-Pay"}
+                      </span>
+                      <span className="text-[16px] font-black tabular-nums">
+                        ₹{evSubCfg?.price}/{periodShort}
+                      </span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Payment clarification */}
                 <p className="text-[11.5px] font-semibold text-[#2D4A37] bg-[#F6F3ED] px-3 py-1.5 rounded-xl">
                   ✦{" "}
-                  {event.paymentNote ||
-                    "One-time payment for whole 21 days (Zoom live class + WhatsApp group access)"}
+                  {isSubscriptionSelected
+                    ? isKn
+                      ? `UPI Autopay / Card ಮೂಲಕ ಪ್ರತಿ ${periodShort} ₹${evSubCfg?.price} ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಡಿತಗೊಳ್ಳುತ್ತದೆ (${evSubCfg?.totalCycles || 12} ಚಕ್ರಗಳು).`
+                      : `Auto-renews at ₹${evSubCfg?.price}/${periodShort} via UPI Autopay or Card (${evSubCfg?.totalCycles || 12} billing cycles). Cancel anytime via studio support.`
+                    : event.paymentNote ||
+                      "One-time payment for whole 21 days (Zoom live class + WhatsApp group access)"}
                 </p>
 
                 {/* Pricing Tier Selector (Live Zoom ₹699 vs YouTube Members ₹549) */}
@@ -554,9 +675,13 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
                       ? isKn
                         ? "ಪಾವತಿ ತೆರೆಯಲಾಗುತ್ತಿದೆ..."
                         : "Opening Secure Checkout..."
-                      : isKn
-                        ? `₹${activePrice} ಪಾವತಿಸಿ & ಸೀಟ್ ಖಚಿತಪಡಿಸಿ`
-                        : `Pay ₹${activePrice} & Confirm Seat`}
+                      : isSubscriptionSelected
+                        ? isKn
+                          ? `₹${activePrice}/${periodShort} ಆಟೋ-ಪೇ ಚಂದಾದಾರಿಕೆ ಸೇರಿ`
+                          : `Subscribe ₹${activePrice}/${periodShort} (Auto-Pay)`
+                        : isKn
+                          ? `₹${activePrice} ಪಾವತಿಸಿ & ಸೀಟ್ ಖಚಿತಪಡಿಸಿ`
+                          : `Pay ₹${activePrice} & Confirm Seat`}
                   </span>
                   {!isSubmitting && <ArrowRight className="w-4 h-4" />}
                 </button>

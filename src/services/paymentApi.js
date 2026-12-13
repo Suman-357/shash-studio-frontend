@@ -57,3 +57,32 @@ export async function verifyRazorpayPayment({
     orderId,
   });
 }
+
+/**
+ * Create a Razorpay Subscription on the server for a pending registration.
+ */
+export async function createRazorpaySubscription({ type = "workshop", bookingId }) {
+  return axiosInstance.post("/subscriptions/create", {
+    type,
+    bookingId,
+  });
+}
+
+/**
+ * Verify Razorpay Subscription checkout signature on the server and activate booking.
+ */
+export async function verifyRazorpaySubscription({
+  razorpay_payment_id,
+  razorpay_subscription_id,
+  razorpay_signature,
+  type = "workshop",
+  bookingId,
+}) {
+  return axiosInstance.post("/subscriptions/verify", {
+    razorpay_payment_id,
+    razorpay_subscription_id,
+    razorpay_signature,
+    type,
+    bookingId,
+  });
+}

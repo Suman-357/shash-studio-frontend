@@ -30,6 +30,8 @@ export const BookingModal = () => {
     selectComboPass,
     selectedSlot,
     setSelectedSlot,
+    billingType,
+    setBillingType,
     currentStep,
     setCurrentStep,
     formData,
@@ -53,6 +55,28 @@ export const BookingModal = () => {
   if (!isModalOpen) return null;
 
   const isKn = lang === "kn";
+
+  const slotBillingMode = selectedSlot?.billingMode || "one_time";
+  const slotSubCfg = selectedSlot?.subscriptionConfig || null;
+  const hasSlotSubscription = slotBillingMode !== "one_time" && Number(slotSubCfg?.price) > 0;
+  const isSubscriptionSelected =
+    hasSlotSubscription &&
+    (slotBillingMode === "subscription" || billingType === "subscription");
+  const periodShort =
+    slotSubCfg?.period === "weekly"
+      ? isKn
+        ? "ವಾರ"
+        : "wk"
+      : slotSubCfg?.period === "yearly"
+        ? isKn
+          ? "ವರ್ಷ"
+          : "yr"
+        : isKn
+          ? "ತಿಂಗಳು"
+          : "mo";
+  const displayAmount = isSubscriptionSelected
+    ? Number(slotSubCfg?.price || 0)
+    : Number(selectedWorkshop?.price || 0);
 
   const trimmedEmail = formData.email.trim();
   const isEmailValid = trimmedEmail === "" || /^\S+@\S+\.\S+$/.test(trimmedEmail);
@@ -103,9 +127,13 @@ export const BookingModal = () => {
     lifetimeAccess: isKn ? "ಜೀವಮಾನದ ಪ್ರವೇಶ" : "Lifetime Access",
     totalDue: isKn ? "ಒಟ್ಟು ಪಾವತಿ:" : "Total Due:",
     taxesIncluded: isKn ? "ಎಲ್ಲಾ ತೆರಿಗೆಗಳು ಮತ್ತು ಜೂಮ್ ಲಿಂಕ್‌ಗಳನ್ನು ಒಳಗೊಂಡಿದೆ" : "Includes all taxes and Zoom links",
-    payButtonText: isKn
-      ? `₹${selectedWorkshop?.price} ಪಾವತಿಸಿ & ಸೇರಿಕೊಳ್ಳಿ`
-      : `Pay ₹${selectedWorkshop?.price} & Join Batch`,
+    payButtonText: isSubscriptionSelected
+      ? isKn
+        ? `₹${displayAmount}/${periodShort} ಆಟೋ-ಪೇ ಚಂದಾದಾರಿಕೆ ಸೇರಿ`
+        : `Subscribe ₹${displayAmount}/${periodShort} (Auto-Pay)`
+      : isKn
+        ? `₹${displayAmount} ಪಾವತಿಸಿ & ಸೇರಿಕೊಳ್ಳಿ`
+        : `Pay ₹${displayAmount} & Join Batch`,
     submittingText: isKn ? "ನೋಂದಾಯಿಸಲಾಗುತ್ತಿದೆ..." : "Confirming Registration...",
     whatsappDirect: isKn
       ? "ವಾಟ್ಸಾಪ್ ಮೂಲಕ ನೋಂದಾಯಿಸಿ (+91 76764 05895)"
@@ -562,12 +590,14 @@ export const BookingModal = () => {
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        {selectedWorkshop?.price > 0 ? (
+                        {displayAmount > 0 ? (
                           <>
                             <span className="font-sans text-xl font-extrabold text-[#1C3325] tabular-nums">
-                              ₹{selectedWorkshop?.price}
+                              ₹{displayAmount}
                             </span>
-                            <span className="text-[10px] text-[#5B635E] font-medium ml-0.5">INR</span>
+                            <span className="text-[10px] text-[#5B635E] font-medium ml-0.5">
+                              {isSubscriptionSelected ? `/${periodShort}` : "INR"}
+                            </span>
                           </>
                         ) : (
                           <span className="px-2.5 py-1 rounded-full bg-[#1C3325] text-white text-[11px] font-bold">
@@ -576,6 +606,59 @@ export const BookingModal = () => {
                         )}
                       </div>
                     </div>
+
+                    {/* Billing Mode Selector (One-Time vs Auto-Pay Subscription) */}
+                    {hasSlotSubscription && (
+                      <div className="mt-3 pt-2.5 border-t border-neutral-100 space-y-2">
+                        {slotBillingMode === "both" ? (
+                          <div className="grid grid-cols-2 gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setBillingType("one_time")}
+                              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                                !isSubscriptionSelected
+                                  ? "bg-[#1C3325] text-white border-[#1C3325] shadow-xs"
+                                  : "bg-[#FAF8F5] text-[#1C3325] border-[#2D4A37]/15 hover:border-[#1C3325]/40"
+                              }`}
+                            >
+                              <span className="text-[10.5px] font-bold block opacity-85">
+                                {isKn ? "ಒಂದು ಬಾರಿ ಪಾವತಿ" : "One-Time Payment"}
+                              </span>
+                              <span className="text-[15px] font-black tabular-nums">
+                                ₹{selectedWorkshop?.price}
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setBillingType("subscription")}
+                              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                                isSubscriptionSelected
+                                  ? "bg-[#1C3325] text-white border-[#1C3325] shadow-xs"
+                                  : "bg-[#FAF8F5] text-[#1C3325] border-[#2D4A37]/15 hover:border-[#1C3325]/40"
+                              }`}
+                            >
+                              <span className="text-[10.5px] font-bold block opacity-85">
+                                {isKn
+                                  ? slotSubCfg?.labelKn || "ಮಾಸಿಕ ಆಟೋ-ಪೇ"
+                                  : slotSubCfg?.label || "Monthly Auto-Pay"}
+                              </span>
+                              <span className="text-[15px] font-black tabular-nums">
+                                ₹{slotSubCfg?.price}/{periodShort}
+                              </span>
+                            </button>
+                          </div>
+                        ) : null}
+
+                        {isSubscriptionSelected && (
+                          <p className="text-[11px] font-semibold text-[#1C3325] bg-[#E8F3EE] border border-[#2D4A37]/15 px-3 py-1.5 rounded-xl">
+                            ✦{" "}
+                            {isKn
+                              ? `UPI Autopay / Card ಮೂಲಕ ಪ್ರತಿ ${periodShort} ₹${slotSubCfg?.price} ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಕಡಿತಗೊಳ್ಳುತ್ತದೆ (ಗರಿಷ್ಠ ${slotSubCfg?.totalCycles || 12} ಚಕ್ರಗಳು).`
+                              : `Auto-renews at ₹${slotSubCfg?.price}/${periodShort} via UPI Autopay or Card (up to ${slotSubCfg?.totalCycles || 12} cycles). Cancel anytime via studio support.`}
+                          </p>
+                        )}
+                      </div>
+                    )}
 
                     {/* Included Perks (compact inline) */}
                     <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2.5 pt-2 border-t border-neutral-50 text-[11px] text-[#52796F]">
@@ -797,12 +880,14 @@ export const BookingModal = () => {
                 {/* Price + Pay Button Row */}
                 <div className="flex items-center gap-3">
                   <div className="shrink-0 hidden sm:block">
-                    {selectedWorkshop?.price > 0 ? (
+                    {displayAmount > 0 ? (
                       <>
                         <span className="font-sans text-xl font-extrabold text-[#1C3325] tabular-nums">
-                          ₹{selectedWorkshop?.price}
+                          ₹{displayAmount}
                         </span>
-                        <span className="text-[10px] text-[#5B635E] ml-0.5">INR</span>
+                        <span className="text-[10px] text-[#5B635E] ml-0.5">
+                          {isSubscriptionSelected ? `/${periodShort}` : "INR"}
+                        </span>
                       </>
                     ) : (
                       <span className="px-2.5 py-1 rounded-full bg-[#1C3325] text-white text-[11px] font-bold">
@@ -810,7 +895,7 @@ export const BookingModal = () => {
                       </span>
                     )}
                   </div>
-                  {selectedWorkshop?.price > 0 ? (
+                  {displayAmount > 0 ? (
                     <button
                       onClick={completeBooking}
                       disabled={!isFormValid || isSubmitting}

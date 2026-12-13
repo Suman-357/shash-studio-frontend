@@ -1,5 +1,10 @@
 import { useState, useCallback, useRef } from "react";
-import { createRazorpayOrder, verifyRazorpayPayment } from "../services/paymentApi";
+import {
+  createRazorpayOrder,
+  verifyRazorpayPayment,
+  createRazorpaySubscription,
+  verifyRazorpaySubscription,
+} from "../services/paymentApi";
 
 /**
  * ──────────────────────────────────────────────────────
@@ -215,5 +220,121 @@ export function useRazorpay() {
     []
   );
 
-  return { pay, loading, error };
+  const subscribe = useCallback(
+    async ({
+      type = "workshop",
+      bookingId,
+      customerName = "",
+      customerEmail = "",
+      customerPhone = "",
+      description = "SHASH Studios Auto-Pay Subscription",
+      themePrimary = "#1C3325",
+      logoUrl = "",
+      onSuccess,
+      onFailure,
+    }) => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        await loadRazorpayScript();
+
+        const subRes = await createRazorpaySubscription({ type, bookingId });
+        const subPayload = subRes?.data || subRes;
+        const rzpSubId = subPayload?.subscriptionId;
+        const key = subPayload?.key;
+
+        if (!rzpSubId || !key) {
+          throw new Error("Backend did not return a valid Razorpay subscription.");
+        }
+
+        const options = {
+          key,
+          subscription_id: rzpSubId,
+          name: "SHASH Studios",
+          description,
+          prefill: {
+            name: customerName,
+            email: customerEmail,
+            contact: customerPhone,
+          },
+          readonly: {
+            contact: Boolean(customerPhone),
+            email: Boolean(customerEmail),
+          },
+          theme: {
+            color: themePrimary,
+          },
+          ...(logoUrl && { image: logoUrl }),
+          handler: async (response) => {
+            try {
+              const verifyRes = await verifyRazorpaySubscription({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_subscription_id: response.razorpay_subscription_id || rzpSubId,
+                razorpay_signature: response.razorpay_signature,
+                type,
+                bookingId,
+              });
+
+              setLoading(false);
+
+              if (onSuccess) {
+                const verifiedPayload = verifyRes?.data || verifyRes;
+                onSuccess({
+                  ...verifiedPayload,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_subscription_id: response.razorpay_subscription_id || rzpSubId,
+                });
+              }
+            } catch (verifyError) {
+              setLoading(false);
+              const errMsg =
+                verifyError?.message ||
+                "Subscription verification failed. Please contact support.";
+              setError(errMsg);
+              if (onFailure) onFailure({ message: errMsg, verifyError });
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              setLoading(false);
+              const dismissMsg = "Subscription checkout cancelled by user.";
+              setError(dismissMsg);
+              if (onFailure) onFailure({ message: dismissMsg, cancelled: true });
+            },
+          },
+        };
+
+        const rzp = new window.Razorpay(options);
+        rzpRef.current = rzp;
+
+        rzp.on("payment.failed", (failedResponse) => {
+          setLoading(false);
+          const failMsg =
+            failedResponse?.error?.description ||
+            "Subscription authorization failed. Please try again.";
+          setError(failMsg);
+          if (onFailure) {
+            onFailure({
+              message: failMsg,
+              code: failedResponse?.error?.code,
+              source: failedResponse?.error?.source,
+              reason: failedResponse?.error?.reason,
+            });
+          }
+        });
+
+        rzp.open();
+      } catch (err) {
+        setLoading(false);
+        const errMsg =
+          err?.message || "Something went wrong initiating the subscription.";
+        setError(errMsg);
+        if (onFailure) onFailure({ message: errMsg, error: err });
+      }
+    },
+    []
+  );
+
+  return { pay, subscribe, loading, error };
 }
