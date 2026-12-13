@@ -67,8 +67,7 @@ export const SpecialEventsSection = () => {
       id="special-events"
       className="w-full pt-1 sm:pt-2 pb-3 sm:pb-5 max-w-[1280px] mx-auto px-3 sm:px-6 md:px-8 scroll-mt-24 sm:scroll-mt-32"
     >
-      {/* Full-Width Spotlight Event List */}
-      <div className="space-y-4 sm:space-y-5">
+      <div className="space-y-6">
         {specialEvents.map((ev) => {
           const evKey = ev._id || ev.slug;
           const spotsLeft =
@@ -201,29 +200,46 @@ export const SpecialEventsSection = () => {
                         </p>
                       </div>
 
-                      {/* Inline Timing Slots */}
-                      {slots.length > 0 && (
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5B635E] mr-0.5">
-                            <Clock className="w-3.5 h-3.5 text-[#C26D38]" />
-                            <span>
-                              {slots.length > 1
-                                ? isKn
-                                  ? "ಸಮಯ:"
-                                  : "Slots:"
-                                : isKn
-                                  ? "ಸಮಯ:"
-                                  : "Timing:"}
+                      {/* Inline Start Date & Timing Slots */}
+                      {(ev.startDate || slots.length > 0) && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {ev.startDate && (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#FEF3D6] border border-[#D48C46]/40 text-[#8A4B08] text-[11.5px] font-extrabold">
+                              <Calendar className="w-3.5 h-3.5 text-[#C26D38]" />
+                              <span>
+                                {isKn ? "ಆರಂಭ:" : "Starts:"}{" "}
+                                {new Date(ev.startDate).toLocaleDateString("en-IN", {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric"
+                                })}
+                              </span>
                             </span>
-                          </span>
-                          {slots.map((slot) => (
-                            <span
-                              key={slot}
-                              className="px-2.5 py-0.5 rounded-lg bg-white border border-[#2D4A37]/15 text-[#1C3325] text-[11.5px] font-bold"
-                            >
-                              {slot}
-                            </span>
-                          ))}
+                          )}
+                          {slots.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5B635E] mr-0.5">
+                                <Clock className="w-3.5 h-3.5 text-[#C26D38]" />
+                                <span>
+                                  {slots.length > 1
+                                    ? isKn
+                                      ? "ಸಮಯ:"
+                                      : "Slots:"
+                                    : isKn
+                                      ? "ಸಮಯ:"
+                                      : "Timing:"}
+                                </span>
+                              </span>
+                              {slots.map((slot) => (
+                                <span
+                                  key={slot}
+                                  className="px-2.5 py-0.5 rounded-lg bg-white border border-[#2D4A37]/15 text-[#1C3325] text-[11.5px] font-bold"
+                                >
+                                  {slot}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       )}
 

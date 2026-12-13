@@ -1,12 +1,27 @@
 import React from "react";
 import { useLanguage } from "../../context/LanguageContext";
 import { useBooking } from "../../context/BookingContext";
+import { useSiteSettingsQuery } from "../../hooks/useWorkshopsQuery";
 import { Instagram, Youtube, Phone, Mail, Clock, MapPin, Flower2 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
+
+const formatPhoneDisplay = (raw) => {
+  const digits = String(raw || "").replace(/[^\d]/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  return digits ? `+${digits}` : "+91 76764 05895";
+};
 
 export const Footer = () => {
   const { lang, t } = useLanguage();
   const { openBookingModal, workshops = [] } = useBooking();
+  const { data: settings } = useSiteSettingsQuery();
+
+  const waDigits = String(settings?.whatsappNumber || "917676405895").replace(/[^\d]/g, "");
+  const waHref = `https://wa.me/${waDigits}`;
+  const instagramMatch = String(settings?.instagramUrl || "").match(/instagram\.com\/([^/?#]+)/i);
+  const instagramHandle = instagramMatch ? `@${instagramMatch[1]}` : "@sushiidays";
 
   return (
     <footer className="w-full bg-[#F6F3ED] text-[#1A1F1C] pt-16 pb-12 mt-20 border-t border-[#2D4A37]/10">
@@ -17,7 +32,7 @@ export const Footer = () => {
             <div className="flex items-center gap-3">
               <Flower2 className="w-8 h-8 text-[#1C3325]" />
               <span className="font-sans text-2xl font-black text-[#1C3325] tracking-tight">
-                SHASH Studios
+                {settings.studioName}
               </span>
             </div>
             <p className="font-sans text-base font-bold text-[#2D4A37] tracking-normal">
@@ -28,14 +43,14 @@ export const Footer = () => {
             </p>
             <div className="pt-2">
               <a
-                href="https://www.google.com/maps/dir/?api=1&destination=12.3162,76.6540"
+                href={settings.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-start gap-2 px-3 py-2 rounded-xl bg-[#EDE8DE] hover:bg-[#E3DDCF] text-[#1C3325] text-[12px] font-medium transition-colors"
               >
                 <MapPin className="w-4 h-4 text-[#D48C46] shrink-0 mt-0.5" />
                 <span className="leading-tight">
-                  #1932, Akbar Rd, O.K. St, Mandi Mohalla, Mysuru - 570001
+                  {settings.address}
                 </span>
               </a>
             </div>
@@ -76,13 +91,13 @@ export const Footer = () => {
             <ul className="space-y-2 text-[14px] text-[#424843]">
               <li>
                 <a
-                  href="https://instagram.com/sushiidays"
+                  href={settings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 hover:text-[#1C3325] transition-colors"
                 >
                   <Instagram className="w-4 h-4 text-[#C26D38] shrink-0" />
-                  <span>@sushiidays</span>
+                  <span>{instagramHandle}</span>
                 </a>
               </li>
               <li>
@@ -98,7 +113,7 @@ export const Footer = () => {
               </li>
               <li>
                 <a
-                  href="https://youtube.com/@sushiidays"
+                  href={settings.youtubeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 hover:text-[#1C3325] transition-colors"
@@ -109,7 +124,7 @@ export const Footer = () => {
               </li>
               <li>
                 <a
-                  href="https://wa.me/917676405895"
+                  href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 hover:text-[#1C3325] transition-colors"
@@ -134,11 +149,11 @@ export const Footer = () => {
             <div className="space-y-2 pt-1 text-[13px] text-[#1A1F1C]">
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#84A98C] shrink-0" />
-                <span className="font-semibold">+91 76764 05895</span>
+                <span className="font-semibold">{formatPhoneDisplay(waDigits)}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#84A98C] shrink-0" />
-                <span>shashstudios@gmail.com</span>
+                <span>{settings.email}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[#84A98C] shrink-0" />
@@ -147,7 +162,7 @@ export const Footer = () => {
             </div>
             <div className="pt-2">
               <a
-                href="https://wa.me/917676405895"
+                href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#1C3325] hover:bg-[#EDE8DE] transition-colors text-[12px] font-bold shadow-xs border border-[#2D4A37]/15"

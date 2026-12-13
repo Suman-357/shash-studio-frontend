@@ -1,5 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { getWorkshops, getSections, getProducts, getBatches, getSpecialEvents } from "../services/api";
+import {
+  getWorkshops,
+  getSections,
+  getProducts,
+  getBatches,
+  getSpecialEvents,
+  getSiteSettings
+} from "../services/api";
 import { ASSETS } from "../assets";
 
 /**
@@ -83,8 +90,14 @@ export const useWorkshopsQuery = (category = "all") => {
       if (Array.isArray(list)) {
         return list.map((item) => {
           const assetConfig = WORKSHOP_IMAGE_MAP[item.slug] || WORKSHOP_IMAGE_MAP[item.category];
-          const resolvedImage = assetConfig?.image || item.image || ASSETS.poseAdiyogiNatarajasana;
-          const resolvedPosition = assetConfig?.objectPosition || item.objectPosition || "center";
+          const hasRemoteR2Image = typeof item.image === "string" && /^https?:\/\//i.test(item.image.trim());
+          const resolvedImage = hasRemoteR2Image
+            ? item.image.trim()
+            : assetConfig?.image || item.image || ASSETS.poseAdiyogiNatarajasana;
+          const resolvedPosition =
+            (typeof item.objectPosition === "string" && item.objectPosition.trim()) ||
+            assetConfig?.objectPosition ||
+            "center";
 
           return {
             id: item.slug || item._id,
@@ -178,17 +191,17 @@ export const useProductsQuery = (category = "all") => {
           const isCottonMat = item.slug === "cotton-mat";
           const resolvedColors = Array.isArray(item.colors)
             ? item.colors.map((c) => {
-                const lower = String(c.name || "").toLowerCase();
-                let mappedImg = c.image ? (PRODUCT_IMAGE_MAP[c.image] || (c.image.includes("yogamat2") ? "" : c.image)) : "";
-                if (!mappedImg && isCottonMat) {
-                  if (lower.includes("pink") || lower.includes("kshama")) {
-                    mappedImg = ASSETS.yogaMatPinkKshama;
-                  } else if (lower.includes("yellow") || lower.includes("mahi")) {
-                    mappedImg = ASSETS.yogaMatStudioShala;
-                  }
+              const lower = String(c.name || "").toLowerCase();
+              let mappedImg = c.image ? (PRODUCT_IMAGE_MAP[c.image] || (c.image.includes("yogamat2") ? "" : c.image)) : "";
+              if (!mappedImg && isCottonMat) {
+                if (lower.includes("pink") || lower.includes("kshama")) {
+                  mappedImg = ASSETS.yogaMatPinkKshama;
+                } else if (lower.includes("yellow") || lower.includes("mahi")) {
+                  mappedImg = ASSETS.yogaMatStudioShala;
                 }
-                return { ...c, image: mappedImg };
-              })
+              }
+              return { ...c, image: mappedImg };
+            })
             : [];
 
           return {
@@ -200,9 +213,9 @@ export const useProductsQuery = (category = "all") => {
             colors: resolvedColors,
             gallery: isCottonMat
               ? [
-                  { src: ASSETS.yogaMatPinkKshama, label: "Pink (Kshama)" },
-                  { src: ASSETS.yogaMatStudioShala, label: "Yellow (Mahi) · In-Studio" }
-                ]
+                { src: ASSETS.yogaMatPinkKshama, label: "Pink (Kshama)" },
+                { src: ASSETS.yogaMatStudioShala, label: "Yellow (Mahi) · In-Studio" }
+              ]
               : []
           };
         });
@@ -261,13 +274,13 @@ export const useSpecialEventsQuery = () => {
         return list.map((ev) => {
           const fromApi = Array.isArray(ev.gallery)
             ? ev.gallery
-                .map((g) => ({
-                  ...g,
-                  src:
-                    SPECIAL_EVENT_IMAGE_MAP[g.image] ||
-                    (g.image && /^https?:\/\//i.test(g.image) ? g.image : null)
-                }))
-                .filter((g) => Boolean(g.src))
+              .map((g) => ({
+                ...g,
+                src:
+                  SPECIAL_EVENT_IMAGE_MAP[g.image] ||
+                  (g.image && /^https?:\/\//i.test(g.image) ? g.image : null)
+              }))
+              .filter((g) => Boolean(g.src))
             : [];
 
           const isWeightLossEvent =
@@ -297,5 +310,43 @@ export const useSpecialEventsQuery = () => {
       }
       return [];
     }
+  });
+};
+
+export const DEFAULT_SITE_SETTINGS = {
+  studioName: "SHASH Studios",
+  whatsappNumber: "917676405895",
+  email: "shashstudios@gmail.com",
+  address: "#1932, Akbar Road, O.K. Street, Mandi Mohalla, Mysore - 570001",
+  mapsUrl: "https://www.google.com/maps/dir/?api=1&destination=12.3162,76.6540",
+  instagramUrl: "https://instagram.com/sushiidays",
+  youtubeUrl: "https://www.youtube.com/@sushiidays",
+  autoIncludeSpecialEvents: true,
+  announcements: [
+    "🧘‍♂️ Daily Online Yoga — Morning & Evening Batches (Kannada & English)",
+    "🎵 Classical Carnatic & Light Music (Devara Nama & Bhajans) Batches Open"
+  ]
+};
+
+/**
+ * Custom hook to fetch global site settings (announcements, contact, social links)
+ */
+export const useSiteSettingsQuery = () => {
+  return useQuery({
+    queryKey: ["site-settings"],
+    queryFn: async () => {
+      try {
+        const response = await getSiteSettings();
+        const data = response?.data || response;
+        if (data && typeof data === "object") {
+          return { ...DEFAULT_SITE_SETTINGS, ...data };
+        }
+        return DEFAULT_SITE_SETTINGS;
+      } catch {
+        return DEFAULT_SITE_SETTINGS;
+      }
+    },
+    initialData: DEFAULT_SITE_SETTINGS,
+    staleTime: 60 * 1000
   });
 };

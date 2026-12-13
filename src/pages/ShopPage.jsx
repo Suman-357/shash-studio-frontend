@@ -29,13 +29,11 @@ export const ShopPage = ({ onBuyProduct }) => {
   }, [searchParams, productsList]);
 
   const filteredProducts =
-    filter === "cotton"
-      ? productsList.filter((p) => p.slug === "cotton-mat")
-      : filter === "progrip"
-      ? productsList.filter((p) => p.slug === "progrip-mat")
-      : filter === "props"
-      ? productsList.filter((p) => p.slug === "cork-props-kit")
-      : productsList;
+    filter === "all"
+      ? productsList
+      : productsList.filter((p) => (p.slug || p._id) === filter);
+
+  const selectedFilterProduct = productsList.find((p) => (p.slug || p._id) === filter);
 
   const matFaqs = [
     {
@@ -90,21 +88,16 @@ export const ShopPage = ({ onBuyProduct }) => {
               <button
                 type="button"
                 onClick={() => setFilterMenuOpen(!filterMenuOpen)}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-[13px] font-semibold transition-all cursor-pointer shadow-xs ${
-                  filter !== "all"
-                    ? "bg-[#1C3325] text-white border-[#1C3325]"
-                    : "bg-white text-[#1C3325] border-[#2D4A37]/15 hover:border-[#1C3325] hover:bg-[#FDFBF7]"
-                }`}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-[13px] font-semibold transition-all cursor-pointer shadow-xs ${filter !== "all"
+                  ? "bg-[#1C3325] text-white border-[#1C3325]"
+                  : "bg-white text-[#1C3325] border-[#2D4A37]/15 hover:border-[#1C3325] hover:bg-[#FDFBF7]"
+                  }`}
               >
                 <Filter className={`w-3.5 h-3.5 ${filter !== "all" ? "text-white" : "text-[#2D4A37]"}`} />
                 <span>
                   {filter === "all"
                     ? (isKn ? "ಫಿಲ್ಟರ್ ಮಾಡಿ (Filter)" : "Filter")
-                    : filter === "cotton"
-                    ? "Organic Cotton"
-                    : filter === "progrip"
-                    ? "Pro-Grip Rubber"
-                    : "Cork Props Duo"}
+                    : selectedFilterProduct?.title || "Filtered"}
                 </span>
                 <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${filterMenuOpen ? "rotate-180" : ""}`} />
               </button>
@@ -139,64 +132,40 @@ export const ShopPage = ({ onBuyProduct }) => {
                         setFilter("all");
                         setFilterMenuOpen(false);
                       }}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left cursor-pointer ${
-                        filter === "all" ? "bg-[#EDE8DE] text-[#1C3325] font-bold" : "text-[#5B635E] hover:bg-neutral-50 hover:text-[#1C3325]"
-                      }`}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left cursor-pointer ${filter === "all" ? "bg-[#EDE8DE] text-[#1C3325] font-bold" : "text-[#5B635E] hover:bg-neutral-50 hover:text-[#1C3325]"
+                        }`}
                     >
                       <span>All Products</span>
                       <span className="text-[11px] text-[#5B635E] font-mono">({productsList.length})</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFilter("cotton");
-                        setFilterMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left cursor-pointer ${
-                        filter === "cotton" ? "bg-[#EDE8DE] text-[#1C3325] font-bold" : "text-[#5B635E] hover:bg-neutral-50 hover:text-[#1C3325]"
-                      }`}
-                    >
-                      <div className="flex flex-col">
-                        <span>Organic Cotton &amp; Jute</span>
-                        <span className="text-[11px] text-[#5B635E]">₹1,499 • Handloom</span>
-                      </div>
-                      {filter === "cotton" && <Check className="w-4 h-4 text-[#0E6848]" />}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFilter("progrip");
-                        setFilterMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left cursor-pointer ${
-                        filter === "progrip" ? "bg-[#EDE8DE] text-[#1C3325] font-bold" : "text-[#5B635E] hover:bg-neutral-50 hover:text-[#1C3325]"
-                      }`}
-                    >
-                      <div className="flex flex-col">
-                        <span>Pro-Grip Eco-Rubber</span>
-                        <span className="text-[11px] text-[#5B635E]">₹2,199 • Alignment</span>
-                      </div>
-                      {filter === "progrip" && <Check className="w-4 h-4 text-[#0E6848]" />}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFilter("props");
-                        setFilterMenuOpen(false);
-                      }}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left cursor-pointer ${
-                        filter === "props" ? "bg-[#EDE8DE] text-[#1C3325] font-bold" : "text-[#5B635E] hover:bg-neutral-50 hover:text-[#1C3325]"
-                      }`}
-                    >
-                      <div className="flex flex-col">
-                        <span>Cork Blocks &amp; Strap Duo</span>
-                        <span className="text-[11px] text-[#5B635E]">₹899 • Alignment Kit</span>
-                      </div>
-                      {filter === "props" && <Check className="w-4 h-4 text-[#0E6848]" />}
-                    </button>
+                    {productsList.map((prod) => {
+                      const prodKey = prod.slug || prod._id;
+                      const isActive = filter === prodKey;
+                      return (
+                        <button
+                          key={prodKey}
+                          type="button"
+                          onClick={() => {
+                            setFilter(prodKey);
+                            setFilterMenuOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors text-left cursor-pointer ${isActive
+                            ? "bg-[#EDE8DE] text-[#1C3325] font-bold"
+                            : "text-[#5B635E] hover:bg-neutral-50 hover:text-[#1C3325]"
+                            }`}
+                        >
+                          <div className="flex flex-col min-w-0 pr-2">
+                            <span className="truncate">{prod.title}</span>
+                            <span className="text-[11px] text-[#5B635E]">
+                              ₹{Number(prod.price || 0).toLocaleString("en-IN")}
+                              {prod.category ? ` • ${prod.category}` : ""}
+                            </span>
+                          </div>
+                          {isActive && <Check className="w-4 h-4 text-[#0E6848] shrink-0" />}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </>
@@ -318,11 +287,10 @@ export const ShopPage = ({ onBuyProduct }) => {
                                     e.stopPropagation();
                                     setCardSelectedColors((prev) => ({ ...prev, [matKey]: col }));
                                   }}
-                                  className={`w-5 h-5 rounded-full border border-black/20 transition-all cursor-pointer relative ${
-                                    isSelected
-                                      ? "ring-2 ring-[#1C3325] ring-offset-2 scale-110"
-                                      : "hover:scale-110"
-                                  } ${col.inStock === false ? "opacity-45" : ""}`}
+                                  className={`w-5 h-5 rounded-full border border-black/20 transition-all cursor-pointer relative ${isSelected
+                                    ? "ring-2 ring-[#1C3325] ring-offset-2 scale-110"
+                                    : "hover:scale-110"
+                                    } ${col.inStock === false ? "opacity-45" : ""}`}
                                   style={{ backgroundColor: col.hex || "#1C3325" }}
                                 />
                               );

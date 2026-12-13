@@ -74,6 +74,13 @@ export async function submitSpecialEventRegistration(idOrSlug, registrationData)
 }
 
 /**
+ * Fetch global site settings (announcements, studio contact, social links)
+ */
+export async function getSiteSettings() {
+  return axiosInstance.get("/settings");
+}
+
+/**
  * Check backend health
  */
 export async function checkBackendHealth() {

@@ -1,19 +1,69 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 import { submitInquiry } from "../../services/api";
+import {
+  useSiteSettingsQuery,
+  useSpecialEventsQuery,
+  useWorkshopsQuery
+} from "../../hooks/useWorkshopsQuery";
 import { Mail, MapPin, ExternalLink, MessageSquare, CheckCircle2, Send } from "lucide-react";
 
 export const ContactSection = () => {
   const { lang, t } = useLanguage();
+  const { data: settings } = useSiteSettingsQuery();
+  const { data: specialEvents = [] } = useSpecialEventsQuery();
+  const { data: workshops = [] } = useWorkshopsQuery();
+
+  const programOptions = useMemo(() => {
+    const opts = [];
+    specialEvents.forEach((ev) => {
+      const priceLabel = typeof ev.price === "number" ? ` (₹${ev.price})` : "";
+      opts.push({
+        value: `${ev.title}${priceLabel}`,
+        label: `★ ${ev.title}${priceLabel}`
+      });
+    });
+    workshops.forEach((ws) => {
+      const priceLabel = typeof ws.price === "number" ? ` (₹${ws.price})` : "";
+      opts.push({
+        value: `${ws.title}${priceLabel}`,
+        label: `${ws.title}${priceLabel}`
+      });
+    });
+    opts.push({
+      value: "General Query / Scholarship",
+      label: "General Query / Scholarship"
+    });
+    return opts;
+  }, [specialEvents, workshops]);
+
+  const defaultProgram = programOptions[0]?.value || "General Query / Scholarship";
+
   const [inquiryData, setInquiryData] = useState({
     name: "",
     whatsapp: "",
-    program: "21-Day Holistic Challenge",
+    program: defaultProgram,
     message: "",
     consentGiven: false
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState(false);
+
+  useEffect(() => {
+    setInquiryData((prev) => {
+      const exists = programOptions.some((o) => o.value === prev.program);
+      if (!exists && programOptions.length > 0) {
+        return { ...prev, program: programOptions[0].value };
+      }
+      return prev;
+    });
+  }, [programOptions]);
+
+  const instagramHandle = useMemo(() => {
+    const url = settings?.instagramUrl || "";
+    const match = url.match(/instagram\.com\/([^/?#]+)/i);
+    return match ? `@${match[1]}` : "@sushiidays";
+  }, [settings?.instagramUrl]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,7 +75,7 @@ export const ContactSection = () => {
       setInquiryData({
         name: "",
         whatsapp: "",
-        program: "21-Day Holistic Challenge",
+        program: defaultProgram,
         message: "",
         consentGiven: false
       });
@@ -35,7 +85,7 @@ export const ContactSection = () => {
       setInquiryData({
         name: "",
         whatsapp: "",
-        program: "21-Day Holistic Challenge",
+        program: defaultProgram,
         message: "",
         consentGiven: false
       });
@@ -71,10 +121,10 @@ export const ContactSection = () => {
                 <div>
                   <p className="text-[12px] text-[#5B635E]">Email Us</p>
                   <a
-                    href="mailto:shashstudios@gmail.com"
+                    href={`mailto:${settings.email}`}
                     className="font-semibold text-[#1C3325] hover:text-[#2D4A37] text-[15px]"
                   >
-                    shashstudios@gmail.com
+                    {settings.email}
                   </a>
                 </div>
               </div>
@@ -89,15 +139,15 @@ export const ContactSection = () => {
                   <div>
                     <p className="text-[12px] text-[#5B635E] font-medium">Studio Address</p>
                     <p className="font-semibold text-[#1C3325] text-[14px] leading-snug">
-                      Shash Studios
+                      {settings.studioName}
                     </p>
                     <p className="text-[13px] text-[#424843] leading-relaxed mt-0.5">
-                      #1932, Akbar Road, O.K. Street, Mandi Mohalla, Mysore - 570001
+                      {settings.address}
                     </p>
 
                     {/* 1-Tap Google Maps Directions Button */}
                     <a
-                      href="https://www.google.com/maps/dir/?api=1&destination=12.3162,76.6540"
+                      href={settings.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 mt-2 text-[12px] font-bold text-[#D48C46] hover:text-[#C26D38] transition-colors"
@@ -132,12 +182,12 @@ export const ContactSection = () => {
                 <div>
                   <p className="text-[12px] text-[#5B635E]">Instagram DM</p>
                   <a
-                    href="https://instagram.com/sushiidays"
+                    href={settings.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-[#1C3325] hover:text-[#2D4A37] text-[15px]"
                   >
-                    @sushiidays
+                    {instagramHandle}
                   </a>
                 </div>
               </div>
@@ -214,14 +264,11 @@ export const ContactSection = () => {
                     onChange={(e) => setInquiryData({ ...inquiryData, program: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-white border border-[#2D4A37]/15 text-[#1A1F1C] text-[14px] focus:outline-none focus:ring-2 focus:ring-[#52796F]/40 shadow-xs"
                   >
-                    <option value="21-Day Holistic Challenge">21-Day Holistic Challenge (₹499)</option>
-                    <option value="Sushii Nights (₹49)">Sushii Nights (₹49)</option>
-                    <option value="Ladies Yoga (₹179)">Ladies Yoga (₹179)</option>
-                    <option value="Strength Training (₹419)">Strength Training (₹419)</option>
-                    <option value="Kids Yoga (₹239)">Kids Yoga (₹239)</option>
-                    <option value="Ashtanga Yoga (₹419)">Ashtanga Yoga (₹419)</option>
-                    <option value="Combo Pass (₹599)">Combo Pass (₹599)</option>
-                    <option value="General Query / Scholarship">General Query / Scholarship</option>
+                    {programOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
