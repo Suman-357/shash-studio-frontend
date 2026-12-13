@@ -30,7 +30,7 @@ export const ShopTeaserBanner = () => {
               <p className="text-[14px] sm:text-[15px] text-[#5B635E] max-w-xl leading-relaxed">
                 {isKn
                   ? "ನೈಸರ್ಗಿಕ ಸಾವಯವ ಹತ್ತಿ ಮತ್ತು ಇಕೋ-ರಬ್ಬರ್‌ನಿಂದ ಮೈಸೂರು ನೇಕಾರರಿಂದ ತಯಾರಾದ ವಿಶೇಷ ಯೋಗ ಚಾಪೆಗಳು. ಉಚಿತ ಡೆಲಿವರಿ ಲಭ್ಯವಿದೆ."
-                  : "From traditional handloom organic cotton & jute to laser-etched pro-grip natural tree rubber mats. Consciously crafted in Mysuru for your daily sadhana."}
+                  : "From traditional handloom organic cotton to laser-etched pro-grip natural tree rubber mats. Consciously crafted in Mysuru for your daily sadhana."}
               </p>
             </div>
 
