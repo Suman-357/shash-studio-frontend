@@ -33,7 +33,7 @@ export const CardSpotlight = ({
         className="pointer-events-none absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden md:block"
         style={{ background }}
       />
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 h-full flex flex-col justify-between">{children}</div>
     </motion.div>
   );
 };

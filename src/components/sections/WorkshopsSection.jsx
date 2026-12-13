@@ -3,14 +3,39 @@ import { CardSpotlight } from "../ui/CardSpotlight";
 import { useLanguage } from "../../context/LanguageContext";
 import { useBooking } from "../../context/BookingContext";
 import { useWorkshopsQuery, useSectionsQuery } from "../../hooks/useWorkshopsQuery";
-import { ArrowRight, Clock, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, Sparkles, Share2, Check } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 
 const WorkshopCardItem = ({ workshop, sectionObj, isKn, t, onRegister }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
   const allFeatures = workshop.features || [];
   const hasMore = allFeatures.length > 2;
   const displayedFeatures = isExpanded ? allFeatures : allFeatures.slice(0, 2);
+
+  const handleShareBatch = async (e) => {
+    e.stopPropagation();
+    const shareUrl = `${window.location.origin}/?batch=${encodeURIComponent(workshop.slug || workshop.id)}`;
+    const shareTitle = `${workshop.title} — SHASH Studios`;
+    const shareText = `Join ${workshop.title} at SHASH Studios! Register here:`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        return;
+      }
+    } catch {
+      // Ignore dismissed share sheet
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.prompt("Copy this batch registration link:", shareUrl);
+    }
+  };
 
   return (
     <CardSpotlight className="flex flex-col justify-between p-5 sm:p-6 bg-[#FDFBF7] border border-[#2D4A37]/10 hover:border-[#2D4A37]/25 transition-all rounded-3xl shadow-xs hover:shadow-md">
@@ -34,6 +59,24 @@ const WorkshopCardItem = ({ workshop, sectionObj, isKn, t, onRegister }) => {
               {workshop.batchSchedule || (isKn && sectionObj ? sectionObj.nameKn : workshop.categoryLabel)}
             </span>
           </div>
+
+          {/* Top-right Share Button */}
+          <button
+            type="button"
+            onClick={handleShareBatch}
+            aria-label={`Share ${workshop.title}`}
+            title="Share direct registration link"
+            className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#FDFBF7]/95 hover:bg-[#1C3325] text-[#1C3325] hover:text-white backdrop-blur-md text-[11px] font-bold shadow-xs transition-all cursor-pointer"
+          >
+            {copied ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-[#0E6848]" />
+                <span>Copied</span>
+              </>
+            ) : (
+              <Share2 className="w-3.5 h-3.5" />
+            )}
+          </button>
         </div>
 
         {/* Title & Kannada Subtitle */}

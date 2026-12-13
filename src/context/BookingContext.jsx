@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { submitRegistration } from "../services/api";
 import { useWorkshopsQuery, useSectionsQuery, useBatchesQuery } from "../hooks/useWorkshopsQuery";
 import { useRazorpay } from "../hooks/useRazorpay";
@@ -68,6 +68,7 @@ export const BookingProvider = ({ children }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(null);
   const [bookingError, setBookingError] = useState(null);
+  const handledBatchDeepLinkRef = useRef(false);
 
   // Sync default workshop once workshops load from database
   useEffect(() => {
@@ -76,6 +77,34 @@ export const BookingProvider = ({ children }) => {
       setSelectedWorkshop(initial);
     }
   }, [workshops, selectedWorkshop]);
+
+  // Support direct shareable registration links: /?batch=<slug>
+  useEffect(() => {
+    if (handledBatchDeepLinkRef.current || workshops.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const batchParam = params.get("batch") || params.get("workshop");
+    if (!batchParam) return;
+
+    const found = workshops.find(
+      (w) =>
+        String(w.slug || "").toLowerCase() === batchParam.toLowerCase() ||
+        String(w._id || "") === batchParam ||
+        String(w.id || "").toLowerCase() === batchParam.toLowerCase()
+    );
+    if (found) {
+      handledBatchDeepLinkRef.current = true;
+      setSelectedSection(
+        found.category === "combo" || found.slug === "combo-pass"
+          ? "combo"
+          : (found.section || "yoga")
+      );
+      setSelectedWorkshop(found);
+      const slots = getSlotsForWorkshop(found, batches);
+      setSelectedSlot(slots[0] || null);
+      setCurrentStep(1);
+      setIsModalOpen(true);
+    }
+  }, [workshops, batches]);
 
   // Sync active slot when selectedWorkshop or batches update
   useEffect(() => {

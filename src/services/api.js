@@ -81,6 +81,14 @@ export async function getSiteSettings() {
 }
 
 /**
+ * Fetch active gallery / hero studio photos from backend
+ */
+export async function getGalleryPhotos(placement = "") {
+  const url = placement ? `/gallery?placement=${encodeURIComponent(placement)}` : "/gallery";
+  return axiosInstance.get(url);
+}
+
+/**
  * Check backend health
  */
 export async function checkBackendHealth() {

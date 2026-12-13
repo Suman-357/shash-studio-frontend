@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 import { useSpecialEventsQuery } from "../../hooks/useWorkshopsQuery";
 import { SpecialEventModal } from "../booking/SpecialEventModal";
@@ -15,7 +15,8 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Trophy
+  Trophy,
+  Share2
 } from "lucide-react";
 import { FaYoutube, FaInstagram } from "react-icons/fa6";
 
@@ -28,6 +29,67 @@ export const SpecialEventsSection = () => {
   const [activeGalleryIndices, setActiveGalleryIndices] = useState({});
   const [pausedEventKey, setPausedEventKey] = useState(null);
   const [lightboxState, setLightboxState] = useState(null); // { title, items, index }
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+  const [copiedEventKey, setCopiedEventKey] = useState(null);
+  const touchStartXRef = useRef(null);
+  const handledDeepLinkRef = useRef(false);
+
+  // Support direct shareable registration links: /?event=<slug>
+  useEffect(() => {
+    if (handledDeepLinkRef.current || !specialEvents || specialEvents.length === 0) return;
+    const params = new URLSearchParams(window.location.search);
+    const eventParam = params.get("event");
+    if (!eventParam) return;
+
+    const targetIndex = specialEvents.findIndex(
+      (ev) =>
+        String(ev.slug || "").toLowerCase() === eventParam.toLowerCase() ||
+        String(ev._id || "") === eventParam
+    );
+    if (targetIndex !== -1) {
+      handledDeepLinkRef.current = true;
+      setActiveSlide(targetIndex);
+      setSelectedTier("standard");
+      setSelectedEvent(specialEvents[targetIndex]);
+      document.getElementById("special-events")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [specialEvents]);
+
+  const handleShareEvent = async (ev) => {
+    const evKey = ev._id || ev.slug;
+    const shareUrl = `${window.location.origin}/?event=${encodeURIComponent(ev.slug || ev._id)}`;
+    const shareTitle = `${ev.title} — SHASH Studios`;
+    const shareText = `Join ${ev.title} at SHASH Studios${ev.price ? ` (₹${ev.price})` : ""}! Register directly here:`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        return;
+      }
+    } catch {
+      // User dismissed native share sheet
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedEventKey(evKey);
+      setTimeout(() => setCopiedEventKey((prev) => (prev === evKey ? null : prev)), 2500);
+    } catch {
+      window.prompt("Copy this registration link:", shareUrl);
+    }
+  };
+
+  // Auto-advance Special Events horizontally every 6 seconds
+  useEffect(() => {
+    if (!specialEvents || specialEvents.length <= 1 || isCarouselPaused || selectedEvent || lightboxState) {
+      return;
+    }
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % specialEvents.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [specialEvents, isCarouselPaused, selectedEvent, lightboxState]);
 
   // Auto-advance Before & After transformation photos smoothly (like the Hero section)
   useEffect(() => {
@@ -62,34 +124,107 @@ export const SpecialEventsSection = () => {
     return null;
   }
 
+  const totalSlides = specialEvents.length;
+  const safeSlideIndex = activeSlide % totalSlides;
+
+  const goToPrev = () => {
+    setActiveSlide((prev) => (prev - 1 + totalSlides) % totalSlides);
+  };
+
+  const goToNext = () => {
+    setActiveSlide((prev) => (prev + 1) % totalSlides);
+  };
+
+  const handleTouchStart = (e) => {
+    touchStartXRef.current = e.touches?.[0]?.clientX ?? null;
+    setIsCarouselPaused(true);
+  };
+
+  const handleTouchEnd = (e) => {
+    const startX = touchStartXRef.current;
+    const endX = e.changedTouches?.[0]?.clientX ?? null;
+    if (startX !== null && endX !== null && totalSlides > 1) {
+      const diff = startX - endX;
+      if (diff > 45) goToNext();
+      else if (diff < -45) goToPrev();
+    }
+    touchStartXRef.current = null;
+    setIsCarouselPaused(false);
+  };
+
   return (
     <section
       id="special-events"
       className="w-full pt-1 sm:pt-2 pb-3 sm:pb-5 max-w-[1280px] mx-auto px-3 sm:px-6 md:px-8 scroll-mt-24 sm:scroll-mt-32"
+      onMouseEnter={() => setIsCarouselPaused(true)}
+      onMouseLeave={() => setIsCarouselPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
-      <div className="space-y-6">
-        {specialEvents.map((ev) => {
-          const evKey = ev._id || ev.slug;
-          const spotsLeft =
-            ev.spotsAvailable ?? Math.max(0, (ev.capacity || 50) - (ev.enrolledCount || 0));
-          const isFull = ev.isFull || spotsLeft <= 0 || ev.status === "full";
-          const savings =
-            ev.originalPrice > ev.price ? ev.originalPrice - ev.price : 0;
-          const slots =
-            Array.isArray(ev.slots) && ev.slots.length > 0
-              ? ev.slots
-              : ev.timingSlot
-                ? [ev.timingSlot]
-                : [];
-          const gallery = Array.isArray(ev.resolvedGallery) ? ev.resolvedGallery : [];
-          const activeIdx = activeGalleryIndices[evKey] ?? 0;
-          const heroImage =
-            gallery.length > 0 ? gallery[activeIdx]?.src || ev.resolvedImage : ev.resolvedImage;
-          const heroTag = gallery.length > 0 ? gallery[activeIdx]?.tag : "";
-          const heroLabel = gallery.length > 0 ? gallery[activeIdx]?.label : "";
+      {/* Compact Top Bar so mobile & desktop users immediately see there are multiple events */}
+      {totalSlides > 1 && (
+        <div className="mb-2.5 flex items-center justify-between gap-2 px-1">
+          <div className="inline-flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] sm:text-[12px] font-extrabold uppercase tracking-wider text-[#1C3325]">
+              <Sparkles className="w-3.5 h-3.5 text-[#D48C46]" />
+              <span>{isKn ? "ವಿಶೇಷ ಬ್ಯಾಚ್‌ಗಳು" : "Special Events"}</span>
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-[#EDE8DE] text-[#1C3325] text-[11px] font-bold tabular-nums">
+              {safeSlideIndex + 1} / {totalSlides}
+            </span>
+          </div>
 
-          return (
-            <div key={evKey} className="relative p-[2px] overflow-hidden rounded-2xl sm:rounded-3xl shadow-lg group">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={goToPrev}
+              aria-label="Previous special event"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white hover:bg-[#1C3325] text-[#1C3325] hover:text-white border border-[#2D4A37]/20 shadow-2xs flex items-center justify-center transition-all cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={goToNext}
+              aria-label="Next special event"
+              className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white hover:bg-[#1C3325] text-[#1C3325] hover:text-white border border-[#2D4A37]/20 shadow-2xs flex items-center justify-center transition-all cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="relative">
+        {/* Horizontal Sliding Track */}
+        <div className="overflow-hidden rounded-2xl sm:rounded-3xl">
+          <div
+            className="flex transition-transform duration-700 ease-in-out"
+            style={{ transform: `translateX(-${safeSlideIndex * 100}%)` }}
+          >
+            {specialEvents.map((ev) => {
+              const evKey = ev._id || ev.slug;
+              const spotsLeft =
+                ev.spotsAvailable ?? Math.max(0, (ev.capacity || 50) - (ev.enrolledCount || 0));
+              const isFull = ev.isFull || spotsLeft <= 0 || ev.status === "full";
+              const savings =
+                ev.originalPrice > ev.price ? ev.originalPrice - ev.price : 0;
+              const slots =
+                Array.isArray(ev.slots) && ev.slots.length > 0
+                  ? ev.slots
+                  : ev.timingSlot
+                    ? [ev.timingSlot]
+                    : [];
+              const gallery = Array.isArray(ev.resolvedGallery) ? ev.resolvedGallery : [];
+              const activeIdx = activeGalleryIndices[evKey] ?? 0;
+              const heroImage =
+                gallery.length > 0 ? gallery[activeIdx]?.src || ev.resolvedImage : ev.resolvedImage;
+              const heroTag = gallery.length > 0 ? gallery[activeIdx]?.tag : "";
+              const heroLabel = gallery.length > 0 ? gallery[activeIdx]?.label : "";
+
+              return (
+                <div key={evKey} className="w-full shrink-0">
+                  <div className="relative p-[2px] overflow-hidden rounded-2xl sm:rounded-3xl shadow-lg group">
               {/* Subtle Animated Conic Border */}
               <div
                 className="absolute -inset-[150%] animate-border-spin opacity-80 pointer-events-none"
@@ -173,20 +308,40 @@ export const SpecialEventsSection = () => {
                   {/* Right Compact Info & Checkout */}
                   <div className="lg:col-span-9 flex flex-col justify-center space-y-3">
                     <div className="space-y-2.5">
-                      {/* Eyebrow + Age Limit */}
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1C3325] text-[#FEF3D6] text-[10px] font-extrabold uppercase tracking-wider">
-                          <Sparkles className="w-3 h-3 text-[#D48C46]" />
-                          <span>{isKn ? ev.badgeKn || ev.badge : ev.badge}</span>
-                        </span>
-                        {ev.ageLimit && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E8F3EE] border border-[#2D4A37]/20 text-[#1C3325] text-[10.5px] font-extrabold">
-                            <Users className="w-3 h-3 text-[#2D4A37]" />
-                            <span>
-                              {isKn ? `ವಯೋಮಿತಿ: ${ev.ageLimit}` : `Age: ${ev.ageLimit}`}
-                            </span>
+                      {/* Eyebrow + Age Limit + Share Button */}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1C3325] text-[#FEF3D6] text-[10px] font-extrabold uppercase tracking-wider">
+                            <Sparkles className="w-3 h-3 text-[#D48C46]" />
+                            <span>{isKn ? ev.badgeKn || ev.badge : ev.badge}</span>
                           </span>
-                        )}
+                          {ev.ageLimit && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E8F3EE] border border-[#2D4A37]/20 text-[#1C3325] text-[10.5px] font-extrabold">
+                              <Users className="w-3 h-3 text-[#2D4A37]" />
+                              <span>
+                                {isKn ? `ವಯೋಮಿತಿ: ${ev.ageLimit}` : `Age: ${ev.ageLimit}`}
+                              </span>
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleShareEvent(ev)}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 hover:bg-[#1C3325] text-[#1C3325] hover:text-white border border-[#2D4A37]/20 text-[11px] font-bold transition-all shadow-2xs cursor-pointer"
+                          title="Share direct registration link"
+                        >
+                          {copiedEventKey === evKey ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-[#0E6848]" />
+                              <span>{isKn ? "ಲಿಂಕ್ ಕಾಪಿ ಆಯಿತು" : "Link Copied!"}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Share2 className="w-3.5 h-3.5" />
+                              <span>{isKn ? "ಹಂಚಿಕೊಳ್ಳಿ" : "Share"}</span>
+                            </>
+                          )}
+                        </button>
                       </div>
 
                       {/* Title + Brief Description */}
@@ -369,13 +524,80 @@ export const SpecialEventsSection = () => {
                         </div>
                       )}
                     </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Desktop Floating Prev / Next Arrows (outside card edges, never overlapping text) */}
+        {totalSlides > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={goToPrev}
+              aria-label="Previous special event"
+              className="hidden lg:flex absolute -left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-[#1C3325] text-[#1C3325] hover:text-white border border-[#2D4A37]/20 shadow-md items-center justify-center transition-all cursor-pointer backdrop-blur-sm"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={goToNext}
+              aria-label="Next special event"
+              className="hidden lg:flex absolute -right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/95 hover:bg-[#1C3325] text-[#1C3325] hover:text-white border border-[#2D4A37]/20 shadow-md items-center justify-center transition-all cursor-pointer backdrop-blur-sm"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </>
+        )}
       </div>
+
+      {/* Bottom Controls: Compact Mobile/Tablet Arrows + Centered Dot Indicators */}
+      {totalSlides > 1 && (
+        <div className="mt-3 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={goToPrev}
+            aria-label="Previous special event"
+            className="flex lg:hidden w-8 h-8 rounded-full bg-white hover:bg-[#1C3325] text-[#1C3325] hover:text-white border border-[#2D4A37]/20 shadow-xs items-center justify-center transition-all cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <div className="flex items-center justify-center gap-2">
+            {specialEvents.map((ev, idx) => {
+              const isActive = idx === safeSlideIndex;
+              return (
+                <button
+                  key={ev._id || ev.slug || idx}
+                  type="button"
+                  onClick={() => setActiveSlide(idx)}
+                  aria-label={`View ${ev.title}`}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? "w-7 bg-[#1C3325]"
+                      : "w-2 bg-[#2D4A37]/25 hover:bg-[#2D4A37]/50"
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={goToNext}
+            aria-label="Next special event"
+            className="flex lg:hidden w-8 h-8 rounded-full bg-white hover:bg-[#1C3325] text-[#1C3325] hover:text-white border border-[#2D4A37]/20 shadow-xs items-center justify-center transition-all cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Dedicated Fast 1-Step Special Event Registration & Razorpay Modal */}
       <SpecialEventModal
