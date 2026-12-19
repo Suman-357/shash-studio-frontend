@@ -12,7 +12,8 @@ import {
   Sparkles,
   Activity,
   Music,
-  AlertCircle
+  AlertCircle,
+  Loader2
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 
@@ -906,7 +907,11 @@ export const BookingModal = () => {
                       }`}
                       type="button"
                     >
-                      <Lock className="w-4 h-4 shrink-0" />
+                      {isSubmitting ? (
+                        <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+                      ) : (
+                        <Lock className="w-4 h-4 shrink-0" />
+                      )}
                       <span className="text-center truncate">
                         {isSubmitting ? m.submittingText : m.payButtonText}
                       </span>

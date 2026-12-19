@@ -13,7 +13,8 @@ import {
   Lock,
   ArrowRight,
   AlertCircle,
-  Users
+  Users,
+  Loader2
 } from "lucide-react";
 import { FaWhatsapp, FaYoutube } from "react-icons/fa6";
 
@@ -23,6 +24,7 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
   const queryClient = useQueryClient();
   const { pay: launchRazorpay, subscribe: launchRazorpaySubscription } = useRazorpay();
   const bodyRef = useRef(null);
+  const submittingRef = useRef(false);
 
   const slots =
     event && Array.isArray(event.slots) && event.slots.length > 0
@@ -66,6 +68,8 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
         bodyRef.current.scrollTo({ top: 0 });
       }
     } else {
+      submittingRef.current = false;
+      setIsSubmitting(false);
       document.body.style.overflow = "";
     }
     return () => {
@@ -116,8 +120,9 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!isFormValid || isSubmitting) return;
+    if (!isFormValid || submittingRef.current || isSubmitting) return;
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     setError(null);
 
@@ -149,6 +154,7 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
           customerPhone: formData.phone.replace(/\D/g, ""),
           description: `${event.title} · Auto-Pay Subscription`,
           onSuccess: (verifiedData) => {
+            submittingRef.current = false;
             setIsSubmitting(false);
             queryClient.invalidateQueries({ queryKey: ["special-events"] });
             setSuccess({
@@ -166,6 +172,7 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
             }
           },
           onFailure: (err) => {
+            submittingRef.current = false;
             setIsSubmitting(false);
             if (err?.cancelled) {
               setError(
@@ -189,6 +196,7 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
         customerPhone: formData.phone.replace(/\D/g, ""),
         description: `${event.title} · ${event.eventDateLabel}`,
         onSuccess: (verifiedData) => {
+          submittingRef.current = false;
           setIsSubmitting(false);
           queryClient.invalidateQueries({ queryKey: ["special-events"] });
           setSuccess({
@@ -203,6 +211,7 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
           }
         },
         onFailure: (err) => {
+          submittingRef.current = false;
           setIsSubmitting(false);
           if (err?.cancelled) {
             setError(
@@ -216,6 +225,7 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
         }
       });
     } catch (err) {
+      submittingRef.current = false;
       setIsSubmitting(false);
       setError(err?.message || "Failed to initiate payment. Please check your details and try again.");
     }
@@ -669,7 +679,11 @@ export const SpecialEventModal = ({ event, initialTier = "standard", isOpen, onC
                   disabled={!isFormValid || isSubmitting}
                   className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#1C3325] via-[#2D4A37] to-[#1C3325] text-white font-extrabold text-[14.5px] shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Lock className="w-4 h-4 text-[#BEE8DC]" />
+                  {isSubmitting ? (
+                    <Loader2 className="w-4 h-4 text-[#BEE8DC] animate-spin" />
+                  ) : (
+                    <Lock className="w-4 h-4 text-[#BEE8DC]" />
+                  )}
                   <span>
                     {isSubmitting
                       ? isKn

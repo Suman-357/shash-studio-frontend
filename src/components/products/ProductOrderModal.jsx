@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 import { submitInquiry } from "../../services/api";
-import { Check, ArrowRight, X, Truck, Sparkles, AlertCircle } from "lucide-react";
+import { Check, ArrowRight, X, Truck, Sparkles, AlertCircle, Loader2 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 import { useRazorpay } from "../../hooks/useRazorpay";
 import { axiosInstance } from "../../services/axiosInstance";
@@ -22,6 +22,7 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
     paymentMethod: "razorpay"
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [orderError, setOrderError] = useState(null);
   const [orderSuccess, setOrderSuccess] = useState(null);
 
@@ -40,6 +41,8 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
         setSelectedColor(null);
       }
     } else {
+      submittingRef.current = false;
+      setIsSubmitting(false);
       document.body.style.overflow = "";
     }
     return () => {
@@ -68,10 +71,12 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
 
   const handleSubmitOrder = async (e) => {
     e.preventDefault();
+    if (submittingRef.current || isSubmitting) return;
     if (!formData.name.trim() || !formData.whatsapp.trim() || !formData.address.trim()) {
       return;
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     setOrderError(null);
 
@@ -107,6 +112,7 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
         customerPhone: formData.whatsapp,
         description: `${product.title}${activeColor?.name ? ` - ${activeColor.name}` : ""} (Qty: ${quantity})`,
         onSuccess: (verifiedData) => {
+          submittingRef.current = false;
           setIsSubmitting(false);
           setOrderSuccess({
             orderId: createdOrderId,
@@ -121,6 +127,7 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
           });
         },
         onFailure: (err) => {
+          submittingRef.current = false;
           setIsSubmitting(false);
           if (err?.cancelled) {
             setOrderError("Payment was cancelled. You can retry whenever you're ready.");
@@ -131,6 +138,7 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
       });
     } catch (err) {
       console.error("Product order & payment error:", err);
+      submittingRef.current = false;
       setIsSubmitting(false);
       setOrderError(err?.message || "Failed to initiate payment. Please try again.");
     }
@@ -478,7 +486,10 @@ export const ProductOrderModal = ({ product, isOpen, onClose }) => {
                   className="flex-1 py-3.5 rounded-full bg-[#1C3325] text-white font-bold text-[14px] shadow-md hover:bg-[#2D4A37] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   {isSubmitting ? (
-                    <span>Processing Order...</span>
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Opening Secure Checkout...</span>
+                    </>
                   ) : (
                     <>
                       <span>Place Order (₹{totalPrice})</span>

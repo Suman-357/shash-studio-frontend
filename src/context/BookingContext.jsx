@@ -69,6 +69,7 @@ export const BookingProvider = ({ children }) => {
   const [bookingSuccess, setBookingSuccess] = useState(null);
   const [bookingError, setBookingError] = useState(null);
   const handledBatchDeepLinkRef = useRef(false);
+  const submittingRef = useRef(false);
 
   // Sync default workshop once workshops load from database
   useEffect(() => {
@@ -205,6 +206,8 @@ export const BookingProvider = ({ children }) => {
   };
 
   const closeBookingModal = () => {
+    submittingRef.current = false;
+    setIsSubmitting(false);
     setIsModalOpen(false);
     setBookingError(null);
   };
@@ -216,7 +219,8 @@ export const BookingProvider = ({ children }) => {
   const availableSlots = getSlotsForWorkshop(selectedWorkshop, batches);
 
   const completeBooking = async () => {
-    if (!selectedWorkshop) return;
+    if (!selectedWorkshop || submittingRef.current || isSubmitting) return;
+    submittingRef.current = true;
     setIsSubmitting(true);
     setBookingError(null);
     try {
@@ -264,6 +268,7 @@ export const BookingProvider = ({ children }) => {
           customerPhone: formData.phone,
           description: `${selectedWorkshop.title} — Auto-Pay Subscription`,
           onSuccess: (verifiedData) => {
+            submittingRef.current = false;
             setIsSubmitting(false);
             setBookingSuccess({
               ...bookingData,
@@ -279,6 +284,7 @@ export const BookingProvider = ({ children }) => {
             });
           },
           onFailure: (err) => {
+            submittingRef.current = false;
             setIsSubmitting(false);
             if (err?.cancelled) {
               setBookingError("Subscription setup was cancelled. You can retry whenever you're ready.");
@@ -300,6 +306,7 @@ export const BookingProvider = ({ children }) => {
         customerPhone: formData.phone,
         description: `${selectedWorkshop.title} — ${currentSlotString}`,
         onSuccess: (verifiedData) => {
+          submittingRef.current = false;
           setIsSubmitting(false);
           setBookingSuccess({
             ...bookingData,
@@ -310,6 +317,7 @@ export const BookingProvider = ({ children }) => {
           });
         },
         onFailure: (err) => {
+          submittingRef.current = false;
           setIsSubmitting(false);
           if (err?.cancelled) {
             setBookingError("Payment was cancelled. You can retry whenever you're ready.");
@@ -320,6 +328,7 @@ export const BookingProvider = ({ children }) => {
       });
     } catch (err) {
       console.error("Booking & payment error:", err.message || err);
+      submittingRef.current = false;
       setIsSubmitting(false);
       setBookingError(err.message || "Failed to initiate payment. Please check your network and try again.");
     }
