@@ -12,7 +12,9 @@ const getSlotsForWorkshop = (workshop, allBatches = []) => {
   const wId = workshop._id ? String(workshop._id) : null;
   const wSlug = workshop.slug || workshop.id;
 
+  const openStatuses = new Set(["upcoming", "active", "rescheduled"]);
   const matchingBatches = allBatches.filter((b) => {
+    if (b.status && !openStatuses.has(b.status)) return false;
     const bWorkshopId = b.workshopId?._id ? String(b.workshopId._id) : String(b.workshopId || "");
     const bSlug = b.workshopId?.slug || b.workshopSlug;
     return (
@@ -30,6 +32,7 @@ const getSlotsForWorkshop = (workshop, allBatches = []) => {
       label: b.title,
       labelKn: b.titleKn,
       period: b.slotTime.includes("AM") ? "Morning" : b.slotTime.includes("PM") ? "Evening" : "Batch",
+      price: typeof b.price === "number" ? b.price : Number(workshop.price || 0),
       spots: b.spotsAvailable ?? Math.max(0, (b.capacity || 20) - (b.enrolledCount || 0)),
       billingMode: b.billingMode || "one_time",
       subscriptionConfig: b.subscriptionConfig || null
@@ -45,6 +48,7 @@ const getSlotsForWorkshop = (workshop, allBatches = []) => {
         label: workshop.batchSchedule || workshop.title,
         labelKn: workshop.titleKn,
         period: workshop.timingSlot.includes("AM") ? "Morning" : "Evening",
+        price: Number(workshop.price || 0),
         spots: workshop.spotsLeft ?? 5
       }
     ];

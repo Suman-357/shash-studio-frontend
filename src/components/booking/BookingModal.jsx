@@ -75,9 +75,13 @@ export const BookingModal = () => {
         : isKn
           ? "ತಿಂಗಳು"
           : "mo";
+  const slotOneTimeAmount =
+    typeof selectedSlot?.price === "number"
+      ? selectedSlot.price
+      : Number(selectedWorkshop?.price || 0);
   const displayAmount = isSubscriptionSelected
     ? Number(slotSubCfg?.price || 0)
-    : Number(selectedWorkshop?.price || 0);
+    : slotOneTimeAmount;
 
   const trimmedEmail = formData.email.trim();
   const isEmailValid = trimmedEmail === "" || /^\S+@\S+\.\S+$/.test(trimmedEmail);
@@ -522,11 +526,17 @@ export const BookingModal = () => {
                                     : "bg-white border-[#2D4A37]/15 hover:border-[#1C3325]/40 hover:bg-[#FAF8F5]"
                                 }`}
                               >
-                                <div className="flex items-center justify-between">
-                                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#52796F]">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#52796F] truncate">
                                     {isKn ? (slot.labelKn || slot.label) : (slot.label || slot.period)}
                                   </span>
-                                  <span className={`w-2 h-2 rounded-full ${isSlotSelected ? "bg-[#1C3325]" : "bg-green-600"}`} />
+                                  {typeof slot.price === "number" && slot.price > 0 ? (
+                                    <span className="text-[12px] font-extrabold text-[#1C3325] tabular-nums shrink-0">
+                                      ₹{slot.price.toLocaleString("en-IN")}
+                                    </span>
+                                  ) : (
+                                    <span className={`w-2 h-2 rounded-full shrink-0 ${isSlotSelected ? "bg-[#1C3325]" : "bg-green-600"}`} />
+                                  )}
                                 </div>
                                 <span className="text-[13.5px] font-bold text-[#1C3325] block mt-1">
                                   {slot.time}
@@ -837,8 +847,8 @@ export const BookingModal = () => {
                   </div>
                   {selectedWorkshop && (
                     <span className="text-xl font-sans font-bold text-[#1C3325] whitespace-nowrap tabular-nums">
-                      {selectedWorkshop?.price > 0
-                        ? `₹${selectedWorkshop?.price}`
+                      {displayAmount > 0
+                        ? `₹${displayAmount}`
                         : (isKn ? "ಶುಲ್ಕ ವಿಚಾರಿಸಿ" : "Enquire for Fees")}
                     </span>
                   )}
